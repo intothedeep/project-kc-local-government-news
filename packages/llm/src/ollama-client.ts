@@ -35,6 +35,10 @@ export async function callOllamaGenerate(
     model: opts.model,
     prompt,
     stream: false,
+    // think:false suppresses the reasoning preamble on thinking-capable models
+    // (e.g. gemma4) — without it, format:"json" yields a {"thought":...} wrapper
+    // that breaks structured parsing. Also keeps output deterministic.
+    think: false,
     options: { temperature: 0 },
   };
   if (opts.json === true) {

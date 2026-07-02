@@ -40,6 +40,11 @@ async function main(): Promise<void> {
     console.log("\n--- Summary ---");
     console.log(result.text);
     console.log(`\nSource URL: ${result.sourceUrl}`);
+
+    console.log("\nSmoke: calling tag (JSON)...");
+    const tagResult = await port.tag(sampleInput);
+    console.log("\n--- Tags ---");
+    console.log(JSON.stringify(tagResult, null, 2));
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     console.error(`\nSmoke FAILED (expected when Ollama is not running):\n  ${msg}`);
