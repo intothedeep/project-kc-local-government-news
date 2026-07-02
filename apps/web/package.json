@@ -1,0 +1,30 @@
+{
+  "name": "@kc/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@kc/domain": "workspace:*",
+    "@kc/types": "workspace:*",
+    "next": "16.2.10",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "@next/eslint-plugin-next": "16.2.10",
+    "@tailwindcss/postcss": "^4.3.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "tailwindcss": "^4.3.2",
+    "typescript": "^5.8.3"
+  }
+}

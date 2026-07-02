@@ -1,0 +1,54 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+.pnp
+.pnp.js
+
+# testing
+coverage
+
+# next.js
+.next/
+out/
+build
+.swc/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# turbo
+.turbo
+
+# ui
+dist/
+
+# etc
+*.env
+.env
+!.env.example
+packages/assets/posts
+z_*
+
+# monorepo build / tooling
+*.tsbuildinfo
+
+# python (fallback pipeline)
+.venv/
+__pycache__/
+
+# doc archive — superseded/verbose docs live here, never committed (see CLAUDE.md doc rule)
+_docs/
+_scripts/

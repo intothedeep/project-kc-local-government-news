@@ -1,0 +1,23 @@
+{
+  "name": "@kc/pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "run": "tsx src/index.ts",
+    "lint": "echo \"@kc/pipeline: no lint\"",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"@kc/pipeline: no tests\""
+  },
+  "dependencies": {
+    "@kc/config": "workspace:*",
+    "@kc/domain": "workspace:*",
+    "@kc/types": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "tsx": "^4.22.5",
+    "typescript": "^5.8.3"
+  }
+}
