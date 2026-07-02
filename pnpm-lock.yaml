@@ -20,9 +20,15 @@ importers:
       '@kc/config':
         specifier: workspace:*
         version: link:../../libs/config
+      '@kc/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@kc/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@kc/ingest':
+        specifier: workspace:*
+        version: link:../../packages/ingest
       '@kc/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -121,6 +127,22 @@ importers:
         specifier: workspace:*
         version: link:../types
     devDependencies:
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.9(@types/node@24.13.2)(vite@8.1.2(@types/node@24.13.2)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.5))
+
+  packages/ingest:
+    dependencies:
+      '@kc/types':
+        specifier: workspace:*
+        version: link:../types
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.13.2
       typescript:
         specifier: ^5.8.3
         version: 5.9.3

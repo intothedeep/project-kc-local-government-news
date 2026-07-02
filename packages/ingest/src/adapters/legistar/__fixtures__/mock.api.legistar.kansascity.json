@@ -1,0 +1,42 @@
+[
+  {
+    "EventId": 1782,
+    "EventDate": "2022-03-10T00:00:00",
+    "EventTime": "3:00 PM",
+    "EventBodyName": "Council",
+    "EventAgendaFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1782_A_Council_22-03-10_Docket_-_City_Council.pdf",
+    "EventMinutesFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1782_M_Council_22-03-10_Meeting_Minutes.pdf",
+    "EventInSiteURL": "https://kansascity.legistar.com/MeetingDetail.aspx?LEGID=1782&GID=821&G=D2E89A09-8736-4EFB-B4AE-572E0903BD5A",
+    "EventLocation": "Council Chambers"
+  },
+  {
+    "EventId": 1776,
+    "EventDate": "2022-03-09T00:00:00",
+    "EventTime": "10:30 AM",
+    "EventBodyName": "Finance, Governance and Public Safety Committee",
+    "EventAgendaFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1776_A_Finance%2C_Governance_and_Public_Safety_Committee_22-03-09_Agenda_-_Committees.pdf",
+    "EventMinutesFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1776_M_Finance%2C_Governance_and_Public_Safety_Committee_22-03-09_Marked_Docket.pdf",
+    "EventInSiteURL": "https://kansascity.legistar.com/MeetingDetail.aspx?LEGID=1776&GID=821&G=D2E89A09-8736-4EFB-B4AE-572E0903BD5A",
+    "EventLocation": "26th Floor, Council Chamber"
+  },
+  {
+    "EventId": 1785,
+    "EventDate": "2022-03-09T00:00:00",
+    "EventTime": "9:00 AM",
+    "EventBodyName": "Transportation, Infrastructure and Operations Committee",
+    "EventAgendaFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1785_A_Transportation%2C_Infrastructure_and_Operations_Committee_22-03-09_Agenda_-_Committees.pdf",
+    "EventMinutesFile": "https://kansascity.legistar1.com/kansascity/meetings/2022/3/1785_M_Transportation%2C_Infrastructure_and_Operations_Committee_22-03-09_Meeting_Minutes.pdf",
+    "EventInSiteURL": "https://kansascity.legistar.com/MeetingDetail.aspx?LEGID=1785&GID=821&G=D2E89A09-8736-4EFB-B4AE-572E0903BD5A",
+    "EventLocation": "26th Floor, Council Chamber"
+  },
+  {
+    "EventId": 1778,
+    "EventDate": "2022-03-08T00:00:00",
+    "EventTime": "1:30 PM",
+    "EventBodyName": "Special Committee for Legal Review",
+    "EventAgendaFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1778_A_Special_Committee_for_Legal_Review_22-03-08_Agenda_-_Committees.pdf",
+    "EventMinutesFile": "http://kansascity.legistar1.com/kansascity/meetings/2022/3/1778_M_Special_Committee_for_Legal_Review_22-03-08_Marked_Docket.pdf",
+    "EventInSiteURL": "https://kansascity.legistar.com/MeetingDetail.aspx?LEGID=1778&GID=821&G=D2E89A09-8736-4EFB-B4AE-572E0903BD5A",
+    "EventLocation": "26th Floor, Council Chamber"
+  }
+]

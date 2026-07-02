@@ -8,11 +8,15 @@
     "run": "tsx src/index.ts",
     "lint": "echo \"@kc/pipeline: no lint\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"@kc/pipeline: no tests\""
+    "test": "echo \"@kc/pipeline: no tests\"",
+    "ingest:dry": "tsx src/ingest-dry.ts",
+    "ingest": "tsx src/ingest-live.ts"
   },
   "dependencies": {
     "@kc/config": "workspace:*",
+    "@kc/db": "workspace:*",
     "@kc/domain": "workspace:*",
+    "@kc/ingest": "workspace:*",
     "@kc/types": "workspace:*"
   },
   "devDependencies": {

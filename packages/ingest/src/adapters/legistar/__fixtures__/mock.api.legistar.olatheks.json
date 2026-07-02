@@ -1,0 +1,52 @@
+[
+  {
+    "EventId": 1707,
+    "EventDate": "2026-07-07T00:00:00",
+    "EventTime": "7:00 PM",
+    "EventBodyName": "City Council",
+    "EventAgendaFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/7/1707_A_City_Council_26-07-07_Meeting_Agenda.pdf",
+    "EventMinutesFile": null,
+    "EventInSiteURL": "https://olatheks.legistar.com/MeetingDetail.aspx?LEGID=1707&GID=725&G=78D2CBC4-F999-432C-92F7-65F29CCA426C",
+    "EventLocation": "100 E. Santa Fe | Council Chamber"
+  },
+  {
+    "EventId": 1705,
+    "EventDate": "2026-06-02T00:00:00",
+    "EventTime": "7:00 PM",
+    "EventBodyName": "City Council",
+    "EventAgendaFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/6/1705_A_City_Council_26-06-02_Meeting_Agenda.pdf",
+    "EventMinutesFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/6/1705_M_City_Council_26-06-02_Meeting_Minutes.pdf",
+    "EventInSiteURL": "https://olatheks.legistar.com/MeetingDetail.aspx?LEGID=1705&GID=725&G=78D2CBC4-F999-432C-92F7-65F29CCA426C",
+    "EventLocation": "100 E. Santa Fe | Council Chamber"
+  },
+  {
+    "EventId": 1751,
+    "EventDate": "2026-05-28T00:00:00",
+    "EventTime": "9:00 AM",
+    "EventBodyName": "City Council",
+    "EventAgendaFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/5/1751_A_City_Council_26-05-28_Meeting_Agenda.pdf",
+    "EventMinutesFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/5/1751_M_City_Council_26-05-28_Meeting_Minutes.pdf",
+    "EventInSiteURL": "https://olatheks.legistar.com/MeetingDetail.aspx?LEGID=1751&GID=725&G=78D2CBC4-F999-432C-92F7-65F29CCA426C",
+    "EventLocation": "100 E. Santa Fe | Council Chamber"
+  },
+  {
+    "EventId": 1752,
+    "EventDate": "2026-05-28T00:00:00",
+    "EventTime": "2:30 PM",
+    "EventBodyName": "City Council",
+    "EventAgendaFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/5/1752_A_City_Council_26-05-28_Meeting_Agenda.pdf",
+    "EventMinutesFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/5/1752_M_City_Council_26-05-28_Meeting_Minutes.pdf",
+    "EventInSiteURL": "https://olatheks.legistar.com/MeetingDetail.aspx?LEGID=1752&GID=725&G=78D2CBC4-F999-432C-92F7-65F29CCA426C",
+    "EventLocation": "100 E. Santa Fe | Council Chamber"
+  },
+  {
+    "EventId": 1750,
+    "EventDate": "2026-05-27T00:00:00",
+    "EventTime": "3:30 PM",
+    "EventBodyName": "City Council",
+    "EventAgendaFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/5/1750_A_City_Council_26-05-27_Meeting_Agenda.pdf",
+    "EventMinutesFile": "https://olatheks.legistar1.com/olatheks/meetings/2026/5/1750_M_City_Council_26-05-27_Meeting_Minutes.pdf",
+    "EventInSiteURL": "https://olatheks.legistar.com/MeetingDetail.aspx?LEGID=1750&GID=725&G=78D2CBC4-F999-432C-92F7-65F29CCA426C",
+    "EventLocation": "100 E. Santa Fe | Council Chamber"
+  }
+]
