@@ -13,4 +13,15 @@ export {
   listMeetingsByJurisdiction,
 } from "./repositories/meeting-repository";
 
+export {
+  insertSummary,
+  listSummariesByMeeting,
+} from "./repositories/summary-repository";
+
+export {
+  upsertScore,
+  getScoreByMeetingId,
+  listTopScores,
+} from "./repositories/score-repository";
+
 export { closeDb } from "./client";

@@ -6,3 +6,4 @@ export type {
 } from "./ports/llm-port";
 export { computeWeightedScore } from "./scoring/score-meeting";
 export { DEFAULT_WEIGHTS } from "./scoring/weights";
+export { scoreMeetingFactors, scoreMeeting } from "./scoring/rule-based-score";
