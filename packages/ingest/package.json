@@ -11,10 +11,12 @@
   "scripts": {
     "lint": "echo \"@kc/ingest: no lint\"",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "extract:smoke": "tsx src/adapters/document/extract-smoke.ts"
   },
   "dependencies": {
-    "@kc/types": "workspace:*"
+    "@kc/types": "workspace:*",
+    "unpdf": "^1.6.2"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -29,6 +29,9 @@ importers:
       '@kc/ingest':
         specifier: workspace:*
         version: link:../../packages/ingest
+      '@kc/llm':
+        specifier: workspace:*
+        version: link:../../packages/llm
       '@kc/types':
         specifier: workspace:*
         version: link:../../packages/types
@@ -139,6 +142,9 @@ importers:
       '@kc/types':
         specifier: workspace:*
         version: link:../types
+      unpdf:
+        specifier: ^1.6.2
+        version: 1.6.2
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -1542,6 +1548,14 @@ packages:
   undici-types@7.18.2:
     resolution: {integrity: sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w==}
 
+  unpdf@1.6.2:
+    resolution: {integrity: sha512-zQ80ySoPuPHOsvIoRp/nJyQt8TOUoTh1+WBCGcBvlddQNgKDLRwm0AY3x8Q35I7+kIiRSgqMx+Ma2pl9McIp7A==}
+    peerDependencies:
+      '@napi-rs/canvas': ^0.1.69
+    peerDependenciesMeta:
+      '@napi-rs/canvas':
+        optional: true
+
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
@@ -2784,6 +2798,8 @@ snapshots:
   typescript@5.9.3: {}
 
   undici-types@7.18.2: {}
+
+  unpdf@1.6.2: {}
 
   uri-js@4.4.1:
     dependencies:

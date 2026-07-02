@@ -11,13 +11,15 @@
     "test": "echo \"@kc/pipeline: no tests\"",
     "ingest:dry": "tsx src/ingest-dry.ts",
     "ingest": "tsx src/ingest-live.ts",
-    "score:dry": "tsx src/score-dry.ts"
+    "score:dry": "tsx src/score-dry.ts",
+    "summary:dry": "tsx src/summary-dry.ts"
   },
   "dependencies": {
     "@kc/config": "workspace:*",
     "@kc/db": "workspace:*",
     "@kc/domain": "workspace:*",
     "@kc/ingest": "workspace:*",
+    "@kc/llm": "workspace:*",
     "@kc/types": "workspace:*"
   },
   "devDependencies": {
