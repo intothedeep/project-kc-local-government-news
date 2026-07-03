@@ -5,6 +5,7 @@
 
 import postgres from "postgres";
 import { env } from "@kc/config";
+import { buildConnectionOptions } from "./connection-options";
 
 let _sql: ReturnType<typeof postgres> | undefined;
 
@@ -16,7 +17,9 @@ export function getClient(): ReturnType<typeof postgres> {
         "DATABASE_URL is not configured. Set it in .env before using the database.",
       );
     }
-    _sql = postgres(url);
+    // Supabase-aware options (SSL + transaction-pooler prepare:false). Plain
+    // Postgres URLs get an empty options object, i.e. library defaults.
+    _sql = postgres(url, buildConnectionOptions(url));
   }
   return _sql;
 }

@@ -11,8 +11,9 @@
   "scripts": {
     "lint": "echo \"@kc/db: no lint\"",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"@kc/db: no tests\"",
-    "migrate": "tsx src/migrate.ts"
+    "test": "vitest run",
+    "migrate": "tsx src/migrate.ts",
+    "check": "tsx src/check.ts"
   },
   "dependencies": {
     "@kc/config": "workspace:*",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "tsx": "^4.22.5",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.9"
   }
 }
