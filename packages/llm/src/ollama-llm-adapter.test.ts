@@ -3,7 +3,7 @@
 // Verifies: sourceUrl invariant, JSON parsing, error discrimination.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SummarizeInput } from "@kc/domain";
+import type { ReviewInput, SummarizeInput } from "@kc/domain";
 import { createOllamaLlmAdapter } from "./ollama-llm-adapter";
 import { LlmParseError, OllamaError } from "./errors";
 
@@ -130,5 +130,66 @@ describe("createOllamaLlmAdapter — tag", () => {
     stubFetchError(500);
     const adapter = createOllamaLlmAdapter(ADAPTER_CFG);
     await expect(adapter.tag(sampleInput)).rejects.toThrow(OllamaError);
+  });
+});
+
+describe("createOllamaLlmAdapter — reviewSummary", () => {
+  const reviewInput: ReviewInput = {
+    meeting: sampleInput.meeting,
+    summaryText: "The council will vote on a $2M infrastructure appropriation.",
+    documentText: sampleInput.documentText,
+  };
+
+  it("returns approved when the model approves with no unsupported claims", async () => {
+    stubFetchOk(
+      JSON.stringify({ status: "approved", reason: "All supported.", unsupportedClaims: [] }),
+    );
+    const adapter = createOllamaLlmAdapter(ADAPTER_CFG);
+    const result = await adapter.reviewSummary(reviewInput);
+    expect(result.status).toBe("approved");
+    expect(result.unsupportedClaims).toEqual([]);
+  });
+
+  it("returns flagged with the listed unsupported claims", async () => {
+    stubFetchOk(
+      JSON.stringify({
+        status: "flagged",
+        reason: "One claim invented.",
+        unsupportedClaims: ["The mayor resigned."],
+      }),
+    );
+    const adapter = createOllamaLlmAdapter(ADAPTER_CFG);
+    const result = await adapter.reviewSummary(reviewInput);
+    expect(result.status).toBe("flagged");
+    expect(result.unsupportedClaims).toEqual(["The mayor resigned."]);
+  });
+
+  it("fail-safe: flags (never throws) on malformed JSON", async () => {
+    stubFetchOk("not json {{{");
+    const adapter = createOllamaLlmAdapter(ADAPTER_CFG);
+    const result = await adapter.reviewSummary(reviewInput);
+    expect(result.status).toBe("flagged");
+    expect(result.reason).toMatch(/not valid JSON/i);
+  });
+
+  it("downgrades a contradictory 'approved' with listed claims to flagged", async () => {
+    stubFetchOk(
+      JSON.stringify({
+        status: "approved",
+        reason: "looks fine",
+        unsupportedClaims: ["An unsupported claim slipped through."],
+      }),
+    );
+    const adapter = createOllamaLlmAdapter(ADAPTER_CFG);
+    const result = await adapter.reviewSummary(reviewInput);
+    expect(result.status).toBe("flagged");
+    expect(result.unsupportedClaims).toHaveLength(1);
+  });
+
+  it("fail-safe: unknown status value resolves to flagged", async () => {
+    stubFetchOk(JSON.stringify({ status: "maybe", reason: "n/a", unsupportedClaims: [] }));
+    const adapter = createOllamaLlmAdapter(ADAPTER_CFG);
+    const result = await adapter.reviewSummary(reviewInput);
+    expect(result.status).toBe("flagged");
   });
 });

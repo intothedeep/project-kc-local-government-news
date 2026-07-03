@@ -22,7 +22,33 @@ export interface TagResult {
   factors?: Partial<ScoreFactors>;
 }
 
+export interface ReviewInput {
+  meeting: Meeting;
+  /** The AI summary text to verify. */
+  summaryText: string;
+  /** Source document text the summary must be grounded in. */
+  documentText: string;
+}
+
+export interface ReviewResult {
+  /**
+   * "approved" — every claim is supported by the document.
+   * "flagged" — one or more claims are unsupported, OR the check itself
+   * could not be completed (fail-safe: doubt → flag, never silently approve).
+   */
+  status: "approved" | "flagged";
+  /** Short human-readable justification for the verdict. */
+  reason: string;
+  /** Specific summary claims not grounded in the document (empty if approved). */
+  unsupportedClaims: string[];
+}
+
 export interface LlmPort {
   summarize(input: SummarizeInput): Promise<SummarizeResult>;
   tag(input: SummarizeInput): Promise<TagResult>;
+  /**
+   * Second-pass anti-hallucination check (ADR-2, risk #1): verifies the summary
+   * against its source document. Government info is high-cost when wrong.
+   */
+  reviewSummary(input: ReviewInput): Promise<ReviewResult>;
 }

@@ -2,8 +2,8 @@
 // No I/O — deterministic given the fixture input.
 
 import { describe, expect, it } from "vitest";
-import type { SummarizeInput } from "@kc/domain";
-import { buildSummaryPrompt, buildTagPrompt } from "./prompts";
+import type { ReviewInput, SummarizeInput } from "@kc/domain";
+import { buildReviewPrompt, buildSummaryPrompt, buildTagPrompt } from "./prompts";
 
 const sampleInput: SummarizeInput = {
   meeting: {
@@ -67,5 +67,32 @@ describe("buildTagPrompt", () => {
     const prompt = buildTagPrompt(sampleInput);
     expect(prompt).toContain("Budget Review Q3");
     expect(prompt).toContain("Finance Committee");
+  });
+});
+
+describe("buildReviewPrompt", () => {
+  const reviewInput: ReviewInput = {
+    meeting: sampleInput.meeting,
+    summaryText: "The committee reviewed a $1.2M Q3 budget.",
+    documentText: sampleInput.documentText,
+  };
+
+  it("demands strict JSON with the verdict shape", () => {
+    const prompt = buildReviewPrompt(reviewInput);
+    expect(prompt).toMatch(/STRICT JSON/i);
+    expect(prompt).toContain('"status"');
+    expect(prompt).toContain('"unsupportedClaims"');
+  });
+
+  it("instructs fail-safe flagging on doubt", () => {
+    const prompt = buildReviewPrompt(reviewInput);
+    expect(prompt).toMatch(/When in doubt, flag/i);
+    expect(prompt).toMatch(/Never approve on uncertainty/i);
+  });
+
+  it("embeds both the summary and the source document", () => {
+    const prompt = buildReviewPrompt(reviewInput);
+    expect(prompt).toContain(reviewInput.summaryText);
+    expect(prompt).toContain(reviewInput.documentText);
   });
 });

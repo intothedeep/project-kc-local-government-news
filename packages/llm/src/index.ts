@@ -4,5 +4,5 @@
 
 export { createLlmPort } from "./create-llm-port";
 export { createOllamaLlmAdapter } from "./ollama-llm-adapter";
-export { buildSummaryPrompt, buildTagPrompt } from "./prompts";
+export { buildSummaryPrompt, buildTagPrompt, buildReviewPrompt } from "./prompts";
 export { OllamaError, LlmParseError } from "./errors";

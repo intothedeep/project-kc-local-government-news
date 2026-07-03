@@ -4,7 +4,7 @@
 // insufficient content rather than fabricate facts.
 // Constraint: no Date.now() or external I/O — deterministic given input.
 
-import type { SummarizeInput } from "@kc/domain";
+import type { ReviewInput, SummarizeInput } from "@kc/domain";
 
 /**
  * Builds the summary prompt for a meeting document.
@@ -63,4 +63,44 @@ The response must match this exact shape:
 
 Tags must be short rule-like keywords (e.g. "budget", "zoning", "public-safety").
 All factor values must be integers in the range 0-5.`;
+}
+
+/**
+ * Builds the anti-hallucination REVIEW prompt (second pass, ADR-2 risk #1).
+ * Instructs the model to verify each claim in the summary against the source
+ * document and flag any claim that is not explicitly supported. Fail-safe by
+ * design: the model is told that when in doubt it must flag, never approve.
+ */
+export function buildReviewPrompt(input: ReviewInput): string {
+  const { meeting, summaryText, documentText } = input;
+  return `You are a fact-checker verifying an AI-generated summary of a public
+government meeting document. Government information is high-cost when wrong, so
+you must be strict.
+
+Meeting: ${meeting.title}
+Committee: ${meeting.committee}
+
+SOURCE DOCUMENT (the ground truth):
+${documentText}
+
+SUMMARY TO VERIFY:
+${summaryText}
+
+TASK:
+- Check every factual claim in the summary against the SOURCE DOCUMENT.
+- A claim is "supported" ONLY if it is explicitly present in the source text.
+- List any claim that is NOT supported (invented, inferred, or contradicted).
+- If you cannot verify the summary for any reason, treat it as NOT approved.
+
+Output STRICT JSON only. No explanation, no markdown fences, no extra text.
+The response must match this exact shape:
+{
+  "status": "approved" | "flagged",
+  "reason": "<one short sentence>",
+  "unsupportedClaims": ["<claim>"]
+}
+
+Rules:
+- "approved" ONLY if every claim is supported and unsupportedClaims is empty.
+- Otherwise "flagged". When in doubt, flag. Never approve on uncertainty.`;
 }
