@@ -3,25 +3,11 @@
 // product requirement (2021 review + plan.md: users tune weights via sliders).
 // Pure display component; no state, no side effects.
 import type { BriefingScore } from '@/types/briefing'
-import type { ScoreFactors } from '@kc/types'
 import { Badge } from '@/components/ui/Badge'
+import { FACTOR_LABELS, FACTOR_ORDER } from '@/lib/factors'
 import { cn } from '@/lib/utils'
 
-const FACTOR_LABELS: Record<keyof ScoreFactors, string> = {
-  impactReach: 'Impact Reach',
-  budgetSize: 'Budget Size',
-  topicRisk: 'Topic Risk',
-  imminence: 'Imminence',
-  reversibility: 'Reversibility',
-}
-
-const FACTOR_ORDER: (keyof ScoreFactors)[] = [
-  'impactReach',
-  'budgetSize',
-  'topicRisk',
-  'imminence',
-  'reversibility',
-]
+const DEFAULT_MAX_TOTAL = 15
 
 function scoreColor(value: number): string {
   if (value >= 4) return 'bg-red-500 dark:bg-red-400'
@@ -39,20 +25,25 @@ function totalColor(total: number): string {
 interface ScoreMeterProps {
   score: BriefingScore
   compact?: boolean
+  /** Denominator for the "/ N" caption — max total under the active weights. */
+  maxTotal?: number
 }
 
-export function ScoreMeter({ score, compact = false }: ScoreMeterProps) {
+export function ScoreMeter({ score, compact = false, maxTotal }: ScoreMeterProps) {
+  const max = maxTotal ?? DEFAULT_MAX_TOTAL
   return (
     <div className="space-y-2">
       {/* Total */}
       <div className="flex items-baseline gap-2">
         <span
           className={cn('text-xl font-bold tabular-nums', totalColor(score.weightedTotal))}
-          aria-label={`Priority score ${score.weightedTotal.toFixed(1)} out of 15`}
+          aria-label={`Priority score ${score.weightedTotal.toFixed(1)} out of ${max.toFixed(0)}`}
         >
           {score.weightedTotal.toFixed(1)}
         </span>
-        <span className="text-xs text-neutral-500 dark:text-neutral-500">/ 15 priority</span>
+        <span className="text-xs text-neutral-500 dark:text-neutral-500">
+          / {max.toFixed(0)} priority
+        </span>
       </div>
 
       {/* Factor bars */}

@@ -35,9 +35,16 @@ interface MeetingCardProps {
   item: BriefingItem
   showJurisdiction?: boolean
   compact?: boolean
+  /** Max possible weighted total under the active weights (for the "/ N" caption). */
+  maxTotal?: number
 }
 
-export function MeetingCard({ item, showJurisdiction = true, compact = false }: MeetingCardProps) {
+export function MeetingCard({
+  item,
+  showJurisdiction = true,
+  compact = false,
+  maxTotal,
+}: MeetingCardProps) {
   const upcoming = isFuture(item.startsAt)
 
   return (
@@ -97,7 +104,7 @@ export function MeetingCard({ item, showJurisdiction = true, compact = false }: 
 
       {/* Score */}
       <section aria-label="Priority score">
-        <ScoreMeter score={item.score} compact={compact} />
+        <ScoreMeter score={item.score} compact={compact} maxTotal={maxTotal} />
       </section>
 
       {/* Summary + source */}

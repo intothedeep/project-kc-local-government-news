@@ -1,11 +1,39 @@
 'use client'
-// Purpose: client wrapper for the briefing list — owns jurisdiction filter state.
-// Data is fetched server-side and passed as props; only the filter is client state.
-// Constraint: "use client" boundary kept narrow so the page shell stays a Server Component.
-import { useState } from 'react'
+// Purpose: client wrapper for the briefing list — owns jurisdiction filter +
+// user-tunable priority weights. Data is fetched server-side and passed as props;
+// weights recompute each item's weightedTotal client-side (computeWeightedScore is
+// pure) and re-sort live. Weights persist to localStorage so a reader's tuning
+// survives reloads. "use client" boundary kept narrow (page shell stays a Server Component).
+import { useEffect, useMemo, useState } from 'react'
+import type { WeightProfile } from '@kc/types'
+import { computeWeightedScore, DEFAULT_WEIGHTS } from '@kc/domain'
 import type { BriefingItem, JurisdictionSummary } from '@/types/briefing'
 import { MeetingCard } from '@/components/MeetingCard'
+import { WeightControls } from '@/components/WeightControls'
+import { FACTOR_ORDER, maxWeightedTotal } from '@/lib/factors'
 import { cn } from '@/lib/utils'
+
+const WEIGHTS_STORAGE_KEY = 'kc.briefing.weights'
+
+/** Validate a parsed value is a full numeric WeightProfile before trusting it. */
+function parseWeights(raw: string | null): WeightProfile | null {
+  if (raw === null) return null
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (typeof parsed !== 'object' || parsed === null) return null
+    const obj = parsed as Record<string, unknown>
+    if (!FACTOR_ORDER.every((k) => typeof obj[k] === 'number')) return null
+    return {
+      impactReach: obj.impactReach as number,
+      budgetSize: obj.budgetSize as number,
+      topicRisk: obj.topicRisk as number,
+      imminence: obj.imminence as number,
+      reversibility: obj.reversibility as number,
+    }
+  } catch {
+    return null
+  }
+}
 
 interface BriefingClientProps {
   items: BriefingItem[]
@@ -14,15 +42,44 @@ interface BriefingClientProps {
 
 export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  // Start from published defaults (deterministic SSR); hydrate any saved
+  // profile after mount to avoid a hydration mismatch.
+  const [weights, setWeights] = useState<WeightProfile>(DEFAULT_WEIGHTS)
 
-  const visible = activeId === null
-    ? [...items].sort((a, b) => b.score.weightedTotal - a.score.weightedTotal)
-    : [...items]
-        .filter((i) => i.jurisdictionId === activeId)
-        .sort((a, b) => b.score.weightedTotal - a.score.weightedTotal)
+  useEffect(() => {
+    const saved = parseWeights(localStorage.getItem(WEIGHTS_STORAGE_KEY))
+    if (saved !== null) setWeights(saved)
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem(WEIGHTS_STORAGE_KEY, JSON.stringify(weights))
+  }, [weights])
+
+  const maxTotal = maxWeightedTotal(weights)
+
+  // Recompute each item's weighted total from its raw factors under the current
+  // weights, then rank. computeWeightedScore is the same pure fn the pipeline uses.
+  const ranked = useMemo(() => {
+    const scoped =
+      activeId === null ? items : items.filter((i) => i.jurisdictionId === activeId)
+    return scoped
+      .map((item) => ({
+        ...item,
+        score: {
+          ...item.score,
+          weightedTotal: computeWeightedScore(item.score.factors, weights),
+        },
+      }))
+      .sort((a, b) => b.score.weightedTotal - a.score.weightedTotal)
+  }, [items, activeId, weights])
+
+  const visible = ranked
 
   return (
     <div className="space-y-6">
+      {/* Weight tuning */}
+      <WeightControls weights={weights} onChange={setWeights} />
+
       {/* Jurisdiction filter */}
       <nav aria-label="Filter by jurisdiction">
         <div className="flex flex-wrap gap-2">
@@ -65,7 +122,11 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
                 #{idx + 1}
               </span>
               <div className="flex-1">
-                <MeetingCard item={item} showJurisdiction={activeId === null} />
+                <MeetingCard
+                  item={item}
+                  showJurisdiction={activeId === null}
+                  maxTotal={maxTotal}
+                />
               </div>
             </div>
           </li>
