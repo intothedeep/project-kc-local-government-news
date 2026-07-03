@@ -13,6 +13,11 @@ const envSchema = z.object({
   LLM_PROVIDER: z.enum(["ollama", "claude", "vertex"]).default("ollama"),
   LLM_MODEL: z.string().default("gemma4:12b"),
   OLLAMA_BASE_URL: z.string().url().default("http://localhost:11434"),
+  // Email delivery (Phase 4)
+  EMAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
+  EMAIL_FROM: z.string().default("briefing@kclocalgov.news"),
+  EMAIL_TO: z.string().default("you@example.com"),
+  RESEND_API_KEY: z.string().optional(),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

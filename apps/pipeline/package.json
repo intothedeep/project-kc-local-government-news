@@ -12,12 +12,14 @@
     "ingest:dry": "tsx src/ingest-dry.ts",
     "ingest": "tsx src/ingest-live.ts",
     "score:dry": "tsx src/score-dry.ts",
-    "summary:dry": "tsx src/summary-dry.ts"
+    "summary:dry": "tsx src/summary-dry.ts",
+    "digest:dry": "tsx src/digest-dry.ts"
   },
   "dependencies": {
     "@kc/config": "workspace:*",
     "@kc/db": "workspace:*",
     "@kc/domain": "workspace:*",
+    "@kc/email": "workspace:*",
     "@kc/ingest": "workspace:*",
     "@kc/llm": "workspace:*",
     "@kc/types": "workspace:*"
