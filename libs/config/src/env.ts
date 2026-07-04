@@ -3,7 +3,21 @@
 // codebase imports frozen config instead of touching process.env.
 // Precedence: environment variables > defaults (config-file layer added later).
 
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
+
+// Load the monorepo-root .env into process.env before validating. tsx/Node do
+// not auto-load .env, so without this every entrypoint (migrate, check, pipeline)
+// would ignore the file. process.loadEnvFile (Node 20.6+) does NOT override real
+// shell env vars — it only fills in what's missing — which preserves our stated
+// precedence: environment variables > config file (.env) > defaults.
+// Root is three levels up from libs/config/src/env.ts.
+const ROOT_ENV = resolve(dirname(fileURLToPath(import.meta.url)), "../../../.env");
+if (existsSync(ROOT_ENV)) {
+  process.loadEnvFile(ROOT_ENV);
+}
 
 const envSchema = z.object({
   NODE_ENV: z
