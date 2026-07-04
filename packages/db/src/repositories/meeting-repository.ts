@@ -73,3 +73,19 @@ export async function listMeetingsByJurisdiction(
   `;
   return rows.map(rowToMeeting);
 }
+
+// Returns meetings that have a persisted score and at least one document URL,
+// ordered by weighted_total DESC. Used by summary-live and review-live to
+// bound LLM calls to the highest-priority actionable meetings.
+export async function listTopScoredMeetings(limit: number): Promise<Meeting[]> {
+  const sql = getClient();
+  const rows = await sql<MeetingRow[]>`
+    SELECT m.*
+    FROM meeting m
+    JOIN score s ON s.meeting_id = m.id
+    WHERE m.agenda_url IS NOT NULL OR m.minutes_url IS NOT NULL
+    ORDER BY s.weighted_total DESC
+    LIMIT ${limit}
+  `;
+  return rows.map(rowToMeeting);
+}

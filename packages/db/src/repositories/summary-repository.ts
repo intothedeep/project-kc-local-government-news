@@ -37,6 +37,10 @@ export async function insertSummary(s: Summary): Promise<Summary> {
       ${s.id}, ${s.meetingId}, ${s.model}, ${s.text},
       ${s.sourceUrl}, ${s.reviewStatus}, ${s.createdAt}
     )
+    ON CONFLICT (id) DO UPDATE SET
+      text          = EXCLUDED.text,
+      source_url    = EXCLUDED.source_url,
+      review_status = EXCLUDED.review_status
     RETURNING *
   `;
   const row = rows[0];
@@ -56,4 +60,16 @@ export async function listSummariesByMeeting(
     ORDER BY created_at DESC
   `;
   return rows.map(rowToSummary);
+}
+
+// Stamps the review verdict onto an existing summary row.
+// Used by review-live after runReview resolves approved/flagged status.
+export async function updateSummaryReviewStatus(
+  id: string,
+  reviewStatus: ReviewStatus,
+): Promise<void> {
+  const sql = getClient();
+  await sql`
+    UPDATE summary SET review_status = ${reviewStatus} WHERE id = ${id}
+  `;
 }

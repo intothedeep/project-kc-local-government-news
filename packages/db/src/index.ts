@@ -11,11 +11,13 @@ export {
 export {
   upsertMeeting,
   listMeetingsByJurisdiction,
+  listTopScoredMeetings,
 } from "./repositories/meeting-repository";
 
 export {
   insertSummary,
   listSummariesByMeeting,
+  updateSummaryReviewStatus,
 } from "./repositories/summary-repository";
 
 export {
