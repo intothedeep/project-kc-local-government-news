@@ -27,9 +27,10 @@ function recordToItem(rec: BriefingRecord): BriefingItem {
 
   // Only attach summary when text is approved. Pending/flagged text is null here.
   const summary = rec.summaryText ?? null
-  // reviewStatus reflects whether an approved summary is attached.
+  // Badge: approved when approved text is attached; otherwise reflect the latest
+  // summary's real status (flagged vs pending), or 'pending' when none exists.
   const reviewStatus: BriefingItem['reviewStatus'] =
-    rec.summaryText !== null ? 'approved' : 'pending'
+    summary !== null ? 'approved' : (rec.latestStatus ?? 'pending')
 
   return {
     meetingId: rec.meetingId,
@@ -59,11 +60,14 @@ export async function getBriefing(): Promise<BriefingItem[]> {
   return rows.map(recordToItem)
 }
 
-// All meetings for a jurisdiction, ascending date order (2021 review req).
+// Recent meetings for a jurisdiction (bounded); the page sorts ascending and
+// groups by committee (2021 review req §5).
+const JURISDICTION_MEETING_LIMIT = 100
+
 export async function getBriefingByJurisdiction(
   jurisdictionId: string,
 ): Promise<BriefingItem[]> {
-  const rows = await listBriefingRowsByJurisdiction(jurisdictionId)
+  const rows = await listBriefingRowsByJurisdiction(jurisdictionId, JURISDICTION_MEETING_LIMIT)
   return rows.map(recordToItem)
 }
 

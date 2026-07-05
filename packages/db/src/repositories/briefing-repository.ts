@@ -29,6 +29,10 @@ export interface BriefingRecord {
   ruleTags: string[];
   summaryText: string | null;
   summarySourceUrl: string | null;
+  // review_status of the latest summary (any status), so callers can show a
+  // flagged vs pending badge even when the flagged/pending TEXT is withheld.
+  // null when the meeting has no summary yet.
+  latestStatus: "pending" | "approved" | "flagged" | null;
 }
 
 interface BriefingRow {
@@ -53,6 +57,14 @@ interface BriefingRow {
   rule_tags: string[];
   summary_text: string | null;
   summary_source_url: string | null;
+  latest_status: string | null;
+}
+
+function narrowStatus(value: string): "pending" | "approved" | "flagged" {
+  if (value === "pending" || value === "approved" || value === "flagged") {
+    return value;
+  }
+  throw new Error(`Unknown review_status from DB: ${value}`);
 }
 
 function rowToBriefingRecord(row: BriefingRow): BriefingRecord {
@@ -80,6 +92,7 @@ function rowToBriefingRecord(row: BriefingRow): BriefingRecord {
     ruleTags: row.rule_tags,
     summaryText: row.summary_text,
     summarySourceUrl: row.summary_source_url,
+    latestStatus: row.latest_status === null ? null : narrowStatus(row.latest_status),
   };
 }
 
@@ -109,7 +122,8 @@ export async function listBriefingRows(limit: number): Promise<BriefingRecord[]>
       s.weighted_total,
       s.rule_tags,
       appr.text       AS summary_text,
-      appr.source_url AS summary_source_url
+      appr.source_url AS summary_source_url,
+      latest.review_status AS latest_status
     FROM meeting m
     JOIN score s ON s.meeting_id = m.id
     JOIN jurisdiction j ON j.id = m.jurisdiction_id
@@ -121,16 +135,26 @@ export async function listBriefingRows(limit: number): Promise<BriefingRecord[]>
       ORDER BY s2.created_at DESC
       LIMIT 1
     ) appr ON true
+    LEFT JOIN LATERAL (
+      SELECT s3.review_status
+      FROM summary s3
+      WHERE s3.meeting_id = m.id
+      ORDER BY s3.created_at DESC
+      LIMIT 1
+    ) latest ON true
     ORDER BY s.weighted_total DESC
     LIMIT ${limit}
   `;
   return rows.map(rowToBriefingRecord);
 }
 
-// Returns meetings for a single jurisdiction ordered ascending (2021 review req).
-// Same approved-summary lateral join — pending/flagged text never surfaces.
+// Returns the most recent `limit` meetings for a jurisdiction (bounded so a
+// jurisdiction with ~1000 meetings does not render 1000 cards). Callers sort
+// ascending for display (2021 review req §5). Same approved-summary lateral
+// join — pending/flagged text never surfaces; latest_status drives the badge.
 export async function listBriefingRowsByJurisdiction(
   jurisdictionId: string,
+  limit: number,
 ): Promise<BriefingRecord[]> {
   const sql = getClient();
   const rows = await sql<BriefingRow[]>`
@@ -154,7 +178,8 @@ export async function listBriefingRowsByJurisdiction(
       s.weighted_total,
       s.rule_tags,
       appr.text       AS summary_text,
-      appr.source_url AS summary_source_url
+      appr.source_url AS summary_source_url,
+      latest.review_status AS latest_status
     FROM meeting m
     JOIN score s ON s.meeting_id = m.id
     JOIN jurisdiction j ON j.id = m.jurisdiction_id
@@ -166,8 +191,16 @@ export async function listBriefingRowsByJurisdiction(
       ORDER BY s2.created_at DESC
       LIMIT 1
     ) appr ON true
+    LEFT JOIN LATERAL (
+      SELECT s3.review_status
+      FROM summary s3
+      WHERE s3.meeting_id = m.id
+      ORDER BY s3.created_at DESC
+      LIMIT 1
+    ) latest ON true
     WHERE m.jurisdiction_id = ${jurisdictionId}
-    ORDER BY m.starts_at ASC
+    ORDER BY m.starts_at DESC
+    LIMIT ${limit}
   `;
   return rows.map(rowToBriefingRecord);
 }

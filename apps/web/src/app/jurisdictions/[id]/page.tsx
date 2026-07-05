@@ -10,9 +10,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, Mail } from 'lucide-react'
-import { getBriefing, getJurisdictions } from '@/apis/getBriefing'
+import { getBriefingByJurisdiction, getJurisdictions } from '@/apis/getBriefing'
 import { MeetingCard } from '@/components/MeetingCard'
 import type { BriefingItem } from '@/types/briefing'
+
+// Re-fetch from the live DB periodically so new summaries/scores appear without
+// a rebuild (the pipeline persists out-of-band).
+export const revalidate = 300
 
 interface Props {
   params: Promise<{ id: string }>
@@ -50,12 +54,12 @@ function groupByCommittee(items: BriefingItem[]): Map<string, BriefingItem[]> {
 
 export default async function JurisdictionPage({ params }: Props) {
   const { id } = await params
-  const [allItems, jurisdictions] = await Promise.all([getBriefing(), getJurisdictions()])
+  const jurisdictions = await getJurisdictions()
 
   const jurisdiction = jurisdictions.find((j) => j.id === id)
   if (!jurisdiction) notFound()
 
-  const items = allItems.filter((i) => i.jurisdictionId === id)
+  const items = await getBriefingByJurisdiction(id)
   const byCommittee = groupByCommittee(items)
 
   return (

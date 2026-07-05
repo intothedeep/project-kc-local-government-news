@@ -5,6 +5,10 @@ import type { Metadata } from 'next'
 import { getBriefing, getJurisdictions } from '@/apis/getBriefing'
 import { BriefingClient } from '@/components/BriefingClient'
 
+// Re-fetch from the live DB periodically so new summaries/scores appear without
+// a rebuild (the pipeline persists out-of-band).
+export const revalidate = 300
+
 export const metadata: Metadata = {
   title: 'Briefing — KC Local Gov News',
   description:

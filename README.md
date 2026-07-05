@@ -88,42 +88,43 @@ libs/
 
 ## Current status
 
-The **briefing surface is built end-to-end** (ingest → score → summarize →
-anti-hallucination review → web UI + email digest). Supabase is wired as the dev
-database and the schema is migrated; live data persistence is being connected.
+The **briefing web surface is live end-to-end on real data**: ingest → score →
+summarize → anti-hallucination review → **web UI reading live Supabase**. Email
+delivery is built but deferred (see roadmap).
 
 - ✅ Ingestion (Legistar: KCMO + Olathe), PDF/HTML extraction
 - ✅ Rule-based priority scoring + tunable weight sliders
 - ✅ Source-linked summaries (gemma4:12b) + anti-hallucination review pass
 - ✅ Responsive briefing web UI + email digest renderer
-- ✅ Supabase Postgres live + migrated; real data loaded (1,599 meetings scored;
-  top meetings summarized + reviewed)
+- ✅ Supabase Postgres live + migrated; real data loaded (1,599 meetings scored)
+- ✅ **Web served from live DB** — `/briefing` + per-jurisdiction pages read Supabase
+  (approved summaries only; pending/flagged text never surfaces); ISR-revalidated
+- ✅ Bounded, idempotent summary+review coverage (`SUMMARY_LIMIT`, skip-existing)
 
-The web and email surfaces are built but still read **mock data** — the last MVP
-step is feeding them from the live database.
+The web app now shows real KCMO + Olathe meetings, ranked, with approved AI
+summaries and source links. Remaining MVP work is the **email digest** leg.
 
 ## Roadmap
 
-**To finish the briefing MVP** (in order):
+**To finish the briefing MVP:**
 
-1. Swap the web `getBriefing` seam from mock → live Supabase (show only
-   `approved` summaries; never render flagged ones).
-2. Feed the email digest from live DB top scores (5–10 items, each source-linked).
-3. Expand summary + review coverage from the current sample to all
-   briefing-eligible meetings (idempotent, resumable).
-4. Live email send via Resend (behind the existing `EmailPort`; console stays the
-   default when no API key).
-5. End-to-end verify the full chain against the live DB with zero mock reads.
+1. ~~Swap the web `getBriefing` seam mock → live Supabase.~~ ✅ done
+2. Feed the email digest from live DB top scores (5–10 items, each source-linked). *(deferred)*
+3. ~~Bounded, idempotent summary + review coverage.~~ ✅ done
+4. Live email send via Resend (behind `EmailPort`; console stays the default). *(deferred)*
+5. ~~End-to-end verify the web chain against live DB, zero mock reads.~~ ✅ done
 
 **Improvements / post-MVP backlog:**
 
-- Expand to 5–10 jurisdictions (add CivicWeb / CivicClerk / OnBase adapters for
-  format + legal diversity).
+- Jurisdiction pages currently show recent bounded meetings; distinguish flagged vs
+  pending badges is done, but wire a dedicated "complete history" view if needed.
+- Expand to 5–10 jurisdictions (add CivicWeb / CivicClerk / OnBase adapters).
 - Scheduling/automation for the pipeline (currently manual runs).
 - Pipeline integration tests against a disposable DB (today only pure cores are unit-tested).
 - Observability — structured run logs, per-stage counts, failure alerting.
 - Retries/backoff for fetch + LLM calls; dead-letter for failed documents.
 - Auth + server-side per-user weight profiles (today: browser localStorage only).
+- `import 'server-only'` guard on the DB seam (defense-in-depth).
 - Surface ② urgent alerts · surface ③ topic map.
 
 ## Local development
