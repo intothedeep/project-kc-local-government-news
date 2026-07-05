@@ -89,3 +89,34 @@ export async function listTopScoredMeetings(limit: number): Promise<Meeting[]> {
   `;
   return rows.map(rowToMeeting);
 }
+
+// Like listTopScoredMeetings but skips meetings that already have any summary row.
+// Idempotent: re-running the summary pipeline skips already-covered meetings.
+export async function listTopScoredMeetingsWithoutSummary(
+  limit: number,
+): Promise<Meeting[]> {
+  const sql = getClient();
+  const rows = await sql<MeetingRow[]>`
+    SELECT m.*
+    FROM meeting m
+    JOIN score s ON s.meeting_id = m.id
+    WHERE (m.agenda_url IS NOT NULL OR m.minutes_url IS NOT NULL)
+      AND NOT EXISTS (
+        SELECT 1 FROM summary s2 WHERE s2.meeting_id = m.id
+      )
+    ORDER BY s.weighted_total DESC
+    LIMIT ${limit}
+  `;
+  return rows.map(rowToMeeting);
+}
+
+// Fetches a single meeting by primary key. Used by review-live to resolve
+// the meeting associated with each pending summary.
+export async function getMeetingById(id: string): Promise<Meeting | null> {
+  const sql = getClient();
+  const rows = await sql<MeetingRow[]>`
+    SELECT * FROM meeting WHERE id = ${id}
+  `;
+  const row = rows[0];
+  return row !== undefined ? rowToMeeting(row) : null;
+}

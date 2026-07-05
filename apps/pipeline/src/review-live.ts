@@ -1,6 +1,7 @@
 // Purpose: live DB entrypoint for the anti-hallucination review stage. Loads
-// the same top-scored meeting set used by summary-live, fetches their persisted
-// summaries, runs a second-pass LLM review, and stamps reviewStatus on each row.
+// ALL pending summaries (not a bounded top-N selection) so the review stage
+// stays decoupled from however many summary runs have been performed (M3).
+// For each pending summary, resolves the parent meeting via getMeetingById.
 // Fail-safe: summaries whose source document is unreachable are flagged, never
 // silently approved (ADR-2). Requires summary-live to have run first.
 // Guarded by DATABASE_URL — will not connect without a configured Postgres.
@@ -8,16 +9,13 @@
 import { env } from "@kc/config";
 import {
   closeDb,
-  listTopScoredMeetings,
-  listSummariesByMeeting,
+  listPendingSummaries,
+  getMeetingById,
   updateSummaryReviewStatus,
 } from "@kc/db";
 import { fetchDocumentText } from "@kc/ingest";
 import { createLlmPort } from "@kc/llm";
 import { runReview, type ReviewPair } from "./review-run";
-
-// Mirror the boundary from summary-live — review the same set of meetings.
-const LIMIT = 8;
 
 async function main(): Promise<void> {
   if (env.DATABASE_URL === undefined) {
@@ -27,18 +25,36 @@ async function main(): Promise<void> {
     );
   }
 
-  const meetings = await listTopScoredMeetings(LIMIT);
+  const pendingSummaries = await listPendingSummaries();
 
+  // eslint-disable-next-line no-console
+  console.log(`Found ${pendingSummaries.length} pending summaries to review.`);
+
+  if (pendingSummaries.length === 0) {
+    // eslint-disable-next-line no-console
+    console.log("No pending summaries — review stage done.");
+    await closeDb();
+    return;
+  }
+
+  // Resolve each summary's parent meeting. Flag and skip if meeting row is
+  // missing (should never happen in a well-formed DB, but fail-safe).
   const pairs: ReviewPair[] = [];
-  for (const meeting of meetings) {
-    const summaries = await listSummariesByMeeting(meeting.id);
-    for (const summary of summaries) {
-      pairs.push({ meeting, summary });
+  for (const summary of pendingSummaries) {
+    const meeting = await getMeetingById(summary.meetingId);
+    if (meeting === null) {
+      // eslint-disable-next-line no-console
+      console.warn(
+        `review-live: meeting ${summary.meetingId} not found for summary ${summary.id} — flagging.`,
+      );
+      await updateSummaryReviewStatus(summary.id, "flagged");
+      continue;
     }
+    pairs.push({ meeting, summary });
   }
 
   // eslint-disable-next-line no-console
-  console.log(`Reviewing ${pairs.length} summaries across ${meetings.length} meetings...`);
+  console.log(`Reviewing ${pairs.length} summaries...`);
 
   const reviewed = await runReview(pairs, {
     fetchText: fetchDocumentText,

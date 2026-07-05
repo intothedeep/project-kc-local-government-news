@@ -12,12 +12,15 @@ export {
   upsertMeeting,
   listMeetingsByJurisdiction,
   listTopScoredMeetings,
+  listTopScoredMeetingsWithoutSummary,
+  getMeetingById,
 } from "./repositories/meeting-repository";
 
 export {
   insertSummary,
   listSummariesByMeeting,
   updateSummaryReviewStatus,
+  listPendingSummaries,
 } from "./repositories/summary-repository";
 
 export {
@@ -25,5 +28,12 @@ export {
   getScoreByMeetingId,
   listTopScores,
 } from "./repositories/score-repository";
+
+export {
+  listBriefingRows,
+  listBriefingRowsByJurisdiction,
+} from "./repositories/briefing-repository";
+
+export type { BriefingRecord } from "./repositories/briefing-repository";
 
 export { closeDb } from "./client";

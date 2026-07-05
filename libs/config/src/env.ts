@@ -32,6 +32,10 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().default("briefing@kclocalgov.news"),
   EMAIL_TO: z.string().default("you@example.com"),
   RESEND_API_KEY: z.string().optional(),
+  // Pipeline coverage bound — max meetings summarized per run (M3).
+  // Kept low (default 40) because gemma4:12b is a local model and each
+  // call takes ~10-30 s. Raise via env var without code changes.
+  SUMMARY_LIMIT: z.coerce.number().int().positive().default(40),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

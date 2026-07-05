@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@kc/db": "workspace:*",
     "@kc/domain": "workspace:*",
     "@kc/types": "workspace:*",
     "clsx": "^2.1.1",

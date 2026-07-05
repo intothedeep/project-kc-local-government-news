@@ -73,3 +73,17 @@ export async function updateSummaryReviewStatus(
     UPDATE summary SET review_status = ${reviewStatus} WHERE id = ${id}
   `;
 }
+
+// Returns all summaries awaiting review in chronological order.
+// Used by review-live (M3) so the review stage is decoupled from the summary
+// stage's meeting selection — it reviews whatever is pending, regardless of
+// how many summary runs have been performed.
+export async function listPendingSummaries(): Promise<Summary[]> {
+  const sql = getClient();
+  const rows = await sql<SummaryRow[]>`
+    SELECT * FROM summary
+    WHERE review_status = 'pending'
+    ORDER BY created_at ASC
+  `;
+  return rows.map(rowToSummary);
+}
