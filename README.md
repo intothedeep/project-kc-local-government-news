@@ -104,6 +104,10 @@ delivery is built but deferred (see roadmap).
 - ✅ `run-all` pipeline orchestrator (`score → summary → review`, one command, idempotent)
 - ✅ News-freshness: ingest pulls the recent **publish** window (not the oldest events);
   briefing filters by agenda publish date (Recent / Today / Last 7 days / Upcoming)
+- ✅ All three surfaces have a web presence — **①** `/briefing`, **②** `/alerts` (topic-risk
+  explorer + 🚨 badge + console alert trigger), **③** `/topics` (jurisdiction × topic grid)
+- ✅ Topic filter on the briefing; robustness: one bad document URL/timeout skips that item
+  instead of aborting the batch
 
 The web app now shows real KCMO + Olathe meetings, ranked, with approved AI
 summaries and source links. Remaining MVP work is the **email digest** leg.
