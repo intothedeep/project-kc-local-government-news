@@ -3,7 +3,6 @@
 // scores so that summary-live and review-live FK constraints resolve.
 // Guarded by DATABASE_URL — will not connect without a configured Postgres.
 
-import type { Jurisdiction } from "@kc/types";
 import { env } from "@kc/config";
 import {
   closeDb,
@@ -14,30 +13,7 @@ import {
 } from "@kc/db";
 import { ingestLegistar } from "@kc/ingest";
 import { runScoring } from "./score-run";
-
-const SEED_JURISDICTIONS: Jurisdiction[] = [
-  {
-    id: "kcmo",
-    name: "Kansas City, MO",
-    state: "MO",
-    baseUrl: "https://kansascity.legistar.com",
-    adapterKey: "legistar",
-    status: "active",
-  },
-  {
-    id: "olatheks",
-    name: "Olathe, KS",
-    state: "KS",
-    baseUrl: "https://olatheks.legistar.com",
-    adapterKey: "legistar",
-    status: "active",
-  },
-];
-
-const PILOTS = [
-  { slug: "kansascity", jurisdictionId: "kcmo" },
-  { slug: "olatheks", jurisdictionId: "olatheks" },
-];
+import { PILOT_JURISDICTIONS, SEED_JURISDICTIONS } from "./jurisdictions";
 
 async function seedJurisdictions(): Promise<void> {
   for (const jurisdiction of SEED_JURISDICTIONS) {
@@ -59,8 +35,8 @@ async function main(): Promise<void> {
   const asOf = new Date().toISOString();
   await seedJurisdictions();
 
-  for (const pilot of PILOTS) {
-    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdictionId);
+  for (const pilot of PILOT_JURISDICTIONS) {
+    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdiction.id);
 
     // Persist meetings before scores so score.meeting_id FK resolves.
     for (const meeting of meetings) {
@@ -74,7 +50,7 @@ async function main(): Promise<void> {
     });
     // eslint-disable-next-line no-console
     console.log(
-      `${pilot.jurisdictionId}: ${meetings.length} meetings, ${scored.length} scores persisted`,
+      `${pilot.jurisdiction.id}: ${meetings.length} meetings, ${scored.length} scores persisted`,
     );
   }
 

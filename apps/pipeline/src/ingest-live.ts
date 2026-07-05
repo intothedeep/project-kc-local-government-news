@@ -4,7 +4,6 @@
 // Postgres. Not yet executed end-to-end (Phase 1 Option B: live DB deferred until
 // Postgres is provisioned — see 00.tasks.md P1.7/P1.8a).
 
-import type { Jurisdiction } from "@kc/types";
 import { env } from "@kc/config";
 import {
   closeDb,
@@ -13,27 +12,7 @@ import {
   upsertMeeting,
 } from "@kc/db";
 import { runIngest } from "./ingest";
-
-// Full jurisdiction records for seeding. ids match the jurisdictionId used by
-// the ingest pilot map so meeting FKs resolve. adapter_key=legistar (ADR-6).
-const SEED_JURISDICTIONS: Jurisdiction[] = [
-  {
-    id: "kcmo",
-    name: "Kansas City, MO",
-    state: "MO",
-    baseUrl: "https://kansascity.legistar.com",
-    adapterKey: "legistar",
-    status: "active",
-  },
-  {
-    id: "olatheks",
-    name: "Olathe, KS",
-    state: "KS",
-    baseUrl: "https://olatheks.legistar.com",
-    adapterKey: "legistar",
-    status: "active",
-  },
-];
+import { SEED_JURISDICTIONS } from "./jurisdictions";
 
 async function seedJurisdictions(): Promise<void> {
   for (const jurisdiction of SEED_JURISDICTIONS) {

@@ -96,10 +96,12 @@ delivery is built but deferred (see roadmap).
 - ✅ Rule-based priority scoring + tunable weight sliders
 - ✅ Source-linked summaries (gemma4:12b) + anti-hallucination review pass
 - ✅ Responsive briefing web UI + email digest renderer
-- ✅ Supabase Postgres live + migrated; real data loaded (1,599 meetings scored)
+- ✅ Supabase Postgres live + migrated; **4 Legistar jurisdictions** loaded
+  (Kansas City MO, Olathe KS, Lee's Summit MO, Jackson County MO — 3,599 meetings scored)
 - ✅ **Web served from live DB** — `/briefing` + per-jurisdiction pages read Supabase
   (approved summaries only; pending/flagged text never surfaces); ISR-revalidated
 - ✅ Bounded, idempotent summary+review coverage (`SUMMARY_LIMIT`, skip-existing)
+- ✅ `run-all` pipeline orchestrator (`score → summary → review`, one command, idempotent)
 
 The web app now shows real KCMO + Olathe meetings, ranked, with approved AI
 summaries and source links. Remaining MVP work is the **email digest** leg.
@@ -118,8 +120,10 @@ summaries and source links. Remaining MVP work is the **email digest** leg.
 
 - Jurisdiction pages currently show recent bounded meetings; distinguish flagged vs
   pending badges is done, but wire a dedicated "complete history" view if needed.
-- Expand to 5–10 jurisdictions (add CivicWeb / CivicClerk / OnBase adapters).
-- Scheduling/automation for the pipeline (currently manual runs).
+- Expand to 5–10 jurisdictions — 4 live on Legistar; next need CivicWeb / CivicClerk /
+  OnBase adapters (per-vendor scoping + scrape) for the non-Legistar pilot sites.
+- Schedule the `run-all` orchestrator (cron/CI); open decision is where it runs
+  (local keeps gemma4:12b; a cloud host would escalate the LLM to Claude).
 - Pipeline integration tests against a disposable DB (today only pure cores are unit-tested).
 - Observability — structured run logs, per-stage counts, failure alerting.
 - Retries/backoff for fetch + LLM calls; dead-letter for failed documents.
@@ -146,10 +150,10 @@ pnpm --filter @kc/db migrate    # apply schema
 
 # Pipeline — `:dry` prints to console (no DB); the bare command persists to Postgres
 pnpm --filter @kc/pipeline ingest:dry   # collect only
-pnpm --filter @kc/pipeline ingest       # meetings  → DB
-pnpm --filter @kc/pipeline score        # scores    → DB
-pnpm --filter @kc/pipeline summary      # summaries → DB (gemma4:12b)
-pnpm --filter @kc/pipeline review       # review    → DB
+pnpm --filter @kc/pipeline score        # ingest + score all jurisdictions → DB
+pnpm --filter @kc/pipeline summary      # summaries → DB (gemma4:12b, bounded by SUMMARY_LIMIT)
+pnpm --filter @kc/pipeline review       # anti-hallucination review → DB
+pnpm --filter @kc/pipeline run-all      # score → summary → review, in order (one command)
 
 # Quality gates
 pnpm turbo typecheck lint test build

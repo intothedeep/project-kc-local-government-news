@@ -4,18 +4,7 @@
 
 import type { Meeting } from "@kc/types";
 import { ingestLegistar } from "@kc/ingest";
-
-interface JurisdictionConfig {
-  slug: string;
-  jurisdictionId: string;
-  name: string;
-}
-
-// Pilot set: KCMO + Olathe — both Legistar, one adapter, cross-state.
-const PILOT_JURISDICTIONS: JurisdictionConfig[] = [
-  { slug: "kansascity", jurisdictionId: "kcmo", name: "Kansas City, MO" },
-  { slug: "olatheks", jurisdictionId: "olatheks", name: "Olathe, KS" },
-];
+import { PILOT_JURISDICTIONS } from "./jurisdictions";
 
 export interface IngestSummary {
   jurisdictionId: string;
@@ -33,16 +22,16 @@ export async function runIngest(
 ): Promise<IngestSummary[]> {
   const summaries: IngestSummary[] = [];
 
-  for (const jConfig of PILOT_JURISDICTIONS) {
-    const meetings = await ingestLegistar(jConfig.slug, jConfig.jurisdictionId);
+  for (const pilot of PILOT_JURISDICTIONS) {
+    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdiction.id);
 
     for (const meeting of meetings) {
       await persist(meeting);
     }
 
     summaries.push({
-      jurisdictionId: jConfig.jurisdictionId,
-      name: jConfig.name,
+      jurisdictionId: pilot.jurisdiction.id,
+      name: pilot.jurisdiction.name,
       count: meetings.length,
     });
   }
