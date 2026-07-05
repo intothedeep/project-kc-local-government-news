@@ -11,10 +11,12 @@ import type { BriefingItem, JurisdictionSummary } from '@/types/briefing'
 import {
   listBriefingRows,
   listBriefingRowsByJurisdiction,
+  listUrgentBriefingRows,
   listActiveJurisdictions,
 } from '@kc/db'
 import type { BriefingRecord } from '@kc/db'
 import type { ScoreFactors } from '@kc/types'
+import { URGENT_TOPIC_RISK_THRESHOLD } from '@kc/domain'
 
 function recordToItem(rec: BriefingRecord): BriefingItem {
   const factors: ScoreFactors = {
@@ -86,4 +88,13 @@ export async function getJurisdictions(): Promise<JurisdictionSummary[]> {
     name: j.name,
     state: j.state,
   }))
+}
+
+// High-risk meetings: topicRisk >= URGENT_TOPIC_RISK_THRESHOLD.
+// Deliberately limited to 50 — alert-fatigue guard.
+const URGENT_LIMIT = 50
+
+export async function getUrgentAlerts(): Promise<BriefingItem[]> {
+  const rows = await listUrgentBriefingRows(URGENT_LIMIT, URGENT_TOPIC_RISK_THRESHOLD)
+  return rows.map(recordToItem)
 }

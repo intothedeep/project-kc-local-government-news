@@ -9,6 +9,13 @@ import { computeWeightedScore } from "./score-meeting";
 import { DEFAULT_WEIGHTS } from "./weights";
 
 // ---------------------------------------------------------------------------
+// Threshold constants — shared across web, pipeline, and email surfaces.
+// ---------------------------------------------------------------------------
+
+/** Minimum topicRisk score (0-5) that qualifies a meeting as "urgent alert". */
+export const URGENT_TOPIC_RISK_THRESHOLD = 4;
+
+// ---------------------------------------------------------------------------
 // Auditable keyword lists (ADR-5: "publish scoring criteria")
 // Each list is exported so callers and tests can verify the ruleset.
 // ---------------------------------------------------------------------------

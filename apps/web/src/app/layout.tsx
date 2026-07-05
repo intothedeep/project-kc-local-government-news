@@ -28,6 +28,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <ul className="flex items-center gap-5">
                 {[
                   { href: '/briefing', label: 'Briefing' },
+                  { href: '/alerts', label: '🚨 Alerts' },
+                  { href: '/topics', label: 'Topic Map' },
                   { href: '/about', label: 'About' },
                 ].map(({ href, label }) => (
                   <li key={href}>

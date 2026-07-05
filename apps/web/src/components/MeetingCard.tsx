@@ -2,12 +2,15 @@
 //   committee, title, date, purpose, agenda/minutes links, source link (mandatory),
 //   AI summary (when present), and transparent score breakdown.
 // Server Component — no client state needed for display.
+// WHY URGENT_TOPIC_RISK_THRESHOLD here: badge is data-driven from the score
+// stored in the DB; threshold is the single shared constant from @kc/domain.
 import Link from 'next/link'
 import { ExternalLink, FileText, ClipboardList, Calendar } from 'lucide-react'
 import type { BriefingItem } from '@/types/briefing'
 import { Badge } from '@/components/ui/Badge'
 import { ScoreMeter } from '@/components/ScoreMeter'
 import { cn } from '@/lib/utils'
+import { URGENT_TOPIC_RISK_THRESHOLD } from '@kc/domain'
 
 function formatDate(iso: string): string {
   return new Intl.DateTimeFormat('en-US', {
@@ -54,6 +57,7 @@ export function MeetingCard({
   maxTotal,
 }: MeetingCardProps) {
   const upcoming = isFuture(item.startsAt)
+  const isHighRisk = item.score.factors.topicRisk >= URGENT_TOPIC_RISK_THRESHOLD
 
   return (
     <article
@@ -82,7 +86,12 @@ export function MeetingCard({
             {item.committee}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {isHighRisk && (
+            <Badge variant="danger" className="font-semibold">
+              🚨 High risk
+            </Badge>
+          )}
           {upcoming && (
             <Badge variant="success">Upcoming</Badge>
           )}

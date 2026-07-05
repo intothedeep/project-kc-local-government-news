@@ -1,9 +1,10 @@
 'use client'
 // Purpose: client wrapper for the briefing list — owns jurisdiction filter +
-// user-tunable priority weights. Data is fetched server-side and passed as props;
-// weights recompute each item's weightedTotal client-side (computeWeightedScore is
-// pure) and re-sort live. Weights persist to localStorage so a reader's tuning
-// survives reloads. "use client" boundary kept narrow (page shell stays a Server Component).
+// date filter + topic tag filter + user-tunable priority weights. Data is
+// fetched server-side and passed as props; weights recompute each item's
+// weightedTotal client-side (computeWeightedScore is pure) and re-sort live.
+// Weights persist to localStorage so a reader's tuning survives reloads.
+// "use client" boundary kept narrow (page shell stays a Server Component).
 import { useEffect, useMemo, useState } from 'react'
 import type { WeightProfile } from '@kc/types'
 import { computeWeightedScore, DEFAULT_WEIGHTS } from '@kc/domain'
@@ -14,6 +15,7 @@ import { FACTOR_ORDER, maxWeightedTotal } from '@/lib/factors'
 import { cn } from '@/lib/utils'
 
 const WEIGHTS_STORAGE_KEY = 'kc.briefing.weights'
+const TAG_DISPLAY_LIMIT = 12
 
 // Date filter windows. "recent" = everything fetched (published within the
 // server's ~30-day window). today/last7 filter on publishedAt (news-freshness);
@@ -62,6 +64,23 @@ function parseWeights(raw: string | null): WeightProfile | null {
   }
 }
 
+/**
+ * Compute sorted tag list from all items: de-duped, sorted by frequency desc,
+ * capped at limit. Returns only the tag strings (display order).
+ */
+function buildTopTags(items: BriefingItem[], limit: number): string[] {
+  const freq = new Map<string, number>()
+  for (const item of items) {
+    for (const tag of item.score.ruleTags) {
+      freq.set(tag, (freq.get(tag) ?? 0) + 1)
+    }
+  }
+  return [...freq.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, limit)
+    .map(([tag]) => tag)
+}
+
 interface BriefingClientProps {
   items: BriefingItem[]
   jurisdictions: JurisdictionSummary[]
@@ -70,6 +89,7 @@ interface BriefingClientProps {
 export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [dateWindow, setDateWindow] = useState<DateWindow>('recent')
+  const [activeTag, setActiveTag] = useState<string | null>(null)
   // Start from published defaults (deterministic SSR); hydrate any saved
   // profile after mount to avoid a hydration mismatch.
   const [weights, setWeights] = useState<WeightProfile>(DEFAULT_WEIGHTS)
@@ -85,6 +105,10 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
 
   const maxTotal = maxWeightedTotal(weights)
 
+  // Top tags computed once from the full unfiltered item set so the tag row
+  // is stable and doesn't shift as other filters narrow the list.
+  const topTags = useMemo(() => buildTopTags(items, TAG_DISPLAY_LIMIT), [items])
+
   // Recompute each item's weighted total from its raw factors under the current
   // weights, then rank. computeWeightedScore is the same pure fn the pipeline uses.
   const ranked = useMemo(() => {
@@ -93,6 +117,9 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
       activeId === null ? items : items.filter((i) => i.jurisdictionId === activeId)
     if (dateWindow !== 'recent') {
       scoped = scoped.filter((i) => inDateWindow(i, dateWindow, now))
+    }
+    if (activeTag !== null) {
+      scoped = scoped.filter((i) => i.score.ruleTags.includes(activeTag))
     }
     return scoped
       .map((item) => ({
@@ -103,7 +130,7 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
         },
       }))
       .sort((a, b) => b.score.weightedTotal - a.score.weightedTotal)
-  }, [items, activeId, weights, dateWindow])
+  }, [items, activeId, weights, dateWindow, activeTag])
 
   const visible = ranked
 
@@ -126,7 +153,7 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
           ))}
         </div>
         <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
-          By agenda publish date; “Upcoming” is by meeting date.
+          By agenda publish date; "Upcoming" is by meeting date.
         </p>
       </nav>
 
@@ -153,6 +180,32 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
           ))}
         </div>
       </nav>
+
+      {/* Topic tag filter — built from union of ruleTags across all items */}
+      {topTags.length > 0 && (
+        <nav aria-label="Filter by topic">
+          <div className="flex flex-wrap gap-2">
+            <FilterButton
+              active={activeTag === null}
+              onClick={() => setActiveTag(null)}
+            >
+              All topics
+            </FilterButton>
+            {topTags.map((tag) => (
+              <FilterButton
+                key={tag}
+                active={activeTag === tag}
+                onClick={() => setActiveTag(activeTag === tag ? null : tag)}
+              >
+                {tag}
+              </FilterButton>
+            ))}
+          </div>
+          <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
+            Scored keywords — select to narrow to meetings matching that topic.
+          </p>
+        </nav>
+      )}
 
       {/* Result count */}
       <p className="text-sm text-neutral-500 dark:text-neutral-400">

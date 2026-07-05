@@ -18,7 +18,8 @@
     "review:dry": "tsx src/review-dry.ts",
     "review": "tsx src/review-live.ts",
     "run-all": "tsx src/run-all.ts",
-    "digest:dry": "tsx src/digest-dry.ts"
+    "digest:dry": "tsx src/digest-dry.ts",
+    "alert": "tsx src/alert-run.ts"
   },
   "dependencies": {
     "@kc/config": "workspace:*",

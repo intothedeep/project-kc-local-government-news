@@ -32,8 +32,13 @@ export {
 export {
   listBriefingRows,
   listBriefingRowsByJurisdiction,
+  listUrgentBriefingRows,
+  listTopicMap,
 } from "./repositories/briefing-repository";
 
-export type { BriefingRecord } from "./repositories/briefing-repository";
+export type {
+  BriefingRecord,
+  TopicMapRecord,
+} from "./repositories/briefing-repository";
 
 export { closeDb } from "./client";
