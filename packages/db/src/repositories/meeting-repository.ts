@@ -95,6 +95,9 @@ export async function listTopScoredMeetings(limit: number): Promise<Meeting[]> {
 
 // Like listTopScoredMeetings but skips meetings that already have any summary row.
 // Idempotent: re-running the summary pipeline skips already-covered meetings.
+// Restricted to the recent PUBLISHED window (matches the briefing's news-freshness
+// filter) so LLM effort targets meetings the briefing actually surfaces — not
+// high-scored decade-old meetings (whose stale document URLs also 404).
 export async function listTopScoredMeetingsWithoutSummary(
   limit: number,
 ): Promise<Meeting[]> {
@@ -104,6 +107,7 @@ export async function listTopScoredMeetingsWithoutSummary(
     FROM meeting m
     JOIN score s ON s.meeting_id = m.id
     WHERE (m.agenda_url IS NOT NULL OR m.minutes_url IS NOT NULL)
+      AND m.published_at >= now() - interval '30 days'
       AND NOT EXISTS (
         SELECT 1 FROM summary s2 WHERE s2.meeting_id = m.id
       )
