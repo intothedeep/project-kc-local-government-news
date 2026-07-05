@@ -7,4 +7,5 @@ export {
   getBriefingByJurisdiction,
   getJurisdictions,
   getUrgentAlerts,
+  getAlertsFeed,
 } from './getBriefing.api'

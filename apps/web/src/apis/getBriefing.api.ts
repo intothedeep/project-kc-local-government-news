@@ -98,3 +98,12 @@ export async function getUrgentAlerts(): Promise<BriefingItem[]> {
   const rows = await listUrgentBriefingRows(URGENT_LIMIT, URGENT_TOPIC_RISK_THRESHOLD)
   return rows.map(recordToItem)
 }
+
+// Recent meetings across ALL risk levels (minTopicRisk=0), ordered risk-desc, so
+// the /alerts page can offer a client-side risk-level filter (All / >=1..>=4).
+const ALERTS_FEED_LIMIT = 200
+
+export async function getAlertsFeed(): Promise<BriefingItem[]> {
+  const rows = await listUrgentBriefingRows(ALERTS_FEED_LIMIT, 0)
+  return rows.map(recordToItem)
+}
