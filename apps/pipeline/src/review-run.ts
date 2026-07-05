@@ -50,14 +50,24 @@ export async function runReview(
         unsupportedClaims: [],
       };
     } else {
-      const fullText = await deps.fetchText(docUrl);
-      const documentText =
-        fullText.length > cap ? fullText.slice(0, cap) : fullText;
-      result = await deps.llm.reviewSummary({
-        meeting,
-        summaryText: summary.text,
-        documentText,
-      });
+      try {
+        const fullText = await deps.fetchText(docUrl);
+        const documentText =
+          fullText.length > cap ? fullText.slice(0, cap) : fullText;
+        result = await deps.llm.reviewSummary({
+          meeting,
+          summaryText: summary.text,
+          documentText,
+        });
+      } catch (error) {
+        // Fail-safe: a broken/unreachable source document cannot be verified,
+        // so flag rather than throw (never silently approve, never abort batch).
+        result = {
+          status: "flagged",
+          reason: `Source document could not be fetched: ${String(error)}`,
+          unsupportedClaims: [],
+        };
+      }
     }
 
     const reviewed: Summary = { ...summary, reviewStatus: result.status };
