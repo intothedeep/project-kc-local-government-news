@@ -34,6 +34,28 @@ function extractDatePart(eventDate: string): string {
 }
 
 /**
+ * Normalizes a Legistar *Utc publish timestamp to an unambiguous UTC ISO string.
+ * These fields are UTC but omit the zone suffix ("2026-07-02T22:32:33.46"); we
+ * append "Z" when no offset is present. Returns null for missing values.
+ */
+function normalizeUtc(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return /[Zz]|[+-]\d\d:?\d\d$/.test(value) ? value : `${value}Z`;
+}
+
+/**
+ * Derives the news-freshness "published" date: prefer the agenda publish time,
+ * then minutes publish time, then the record's last-modified time.
+ */
+function derivePublishedAt(raw: LegistarEvent): string | null {
+  return normalizeUtc(
+    raw.EventAgendaLastPublishedUTC ??
+      raw.EventMinutesLastPublishedUTC ??
+      raw.EventLastModifiedUtc,
+  );
+}
+
+/**
  * Maps a raw Legistar API event to a domain Meeting.
  *
  * Constraints:
@@ -62,6 +84,7 @@ export function mapLegistarEvent(
     title: `${committee} — ${datePart}`,
     purpose: null,
     startsAt: `${datePart}T${timePart}`,
+    publishedAt: derivePublishedAt(raw),
     agendaUrl: raw.EventAgendaFile ?? null,
     minutesUrl: raw.EventMinutesFile ?? null,
     sourceUrl: raw.EventInSiteURL,

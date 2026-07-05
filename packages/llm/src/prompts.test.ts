@@ -13,6 +13,7 @@ const sampleInput: SummarizeInput = {
     title: "Budget Review Q3",
     purpose: null,
     startsAt: "2025-09-10T14:00:00",
+    publishedAt: null,
     agendaUrl: null,
     minutesUrl: null,
     sourceUrl: "https://kcmo.legistar.com/MeetingDetail.aspx?ID=42",

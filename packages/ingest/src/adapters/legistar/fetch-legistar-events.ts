@@ -7,6 +7,40 @@ import type { LegistarEvent } from "./legistar-event";
 const LEGISTAR_BASE = "https://webapi.legistar.com/v1";
 const TIMEOUT_MS = 15_000;
 
+export interface FetchEventsOptions {
+  /**
+   * ISO date (YYYY-MM-DD). When set, only events PUBLISHED/modified on or after
+   * this date are fetched, newest-published first (filter + order on
+   * EventLastModifiedUtc). Without it the Legistar API returns its default page
+   * — the OLDEST 1000 events (EventId asc), which is never what a news briefing
+   * wants. The caller injects a recent window to pull the current news stream:
+   * recently-posted agendas (whose meeting may be upcoming) + recently-updated
+   * records, regardless of meeting date.
+   */
+  sinceIso?: string;
+  /** Max events to request (Legistar caps at 1000). */
+  top?: number;
+}
+
+/** Builds the Legistar events query string from the window options. */
+function buildEventsQuery(opts: FetchEventsOptions): string {
+  const parts: string[] = [];
+  if (opts.sinceIso !== undefined) {
+    const since = opts.sinceIso.slice(0, 10); // YYYY-MM-DD
+    // Filter/sort on the PUBLISH signal (EventLastModifiedUtc), not EventDate, so
+    // "latest news" means recently-published — a Dec meeting whose agenda dropped
+    // today is today's news. Keep $filter/$orderby literal; encode only the value.
+    parts.push(
+      `$filter=${encodeURIComponent(`EventLastModifiedUtc ge datetime'${since}'`)}`,
+    );
+    parts.push(`$orderby=${encodeURIComponent("EventLastModifiedUtc desc")}`);
+  }
+  if (opts.top !== undefined) {
+    parts.push(`$top=${opts.top}`);
+  }
+  return parts.length > 0 ? `?${parts.join("&")}` : "";
+}
+
 export class LegistarFetchError extends Error {
   constructor(
     public readonly slug: string,
@@ -26,11 +60,12 @@ export class LegistarFetchError extends Error {
  */
 export async function fetchLegistarEvents(
   slug: string,
+  opts: FetchEventsOptions = {},
 ): Promise<LegistarEvent[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-  const url = `${LEGISTAR_BASE}/${slug}/events`;
+  const url = `${LEGISTAR_BASE}/${slug}/events${buildEventsQuery(opts)}`;
 
   let response: Response;
   try {

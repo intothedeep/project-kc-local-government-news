@@ -102,6 +102,8 @@ delivery is built but deferred (see roadmap).
   (approved summaries only; pending/flagged text never surfaces); ISR-revalidated
 - ✅ Bounded, idempotent summary+review coverage (`SUMMARY_LIMIT`, skip-existing)
 - ✅ `run-all` pipeline orchestrator (`score → summary → review`, one command, idempotent)
+- ✅ News-freshness: ingest pulls the recent **publish** window (not the oldest events);
+  briefing filters by agenda publish date (Recent / Today / Last 7 days / Upcoming)
 
 The web app now shows real KCMO + Olathe meetings, ranked, with approved AI
 summaries and source links. Remaining MVP work is the **email digest** leg.

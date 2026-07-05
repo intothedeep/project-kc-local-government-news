@@ -4,7 +4,10 @@
 
 export { ingestLegistar } from "./adapters/legistar/ingest-legistar";
 export type { LegistarEvent } from "./adapters/legistar/legistar-event";
-export { LegistarFetchError } from "./adapters/legistar/fetch-legistar-events";
+export {
+  LegistarFetchError,
+  type FetchEventsOptions,
+} from "./adapters/legistar/fetch-legistar-events";
 
 export { fetchDocumentText } from "./adapters/document/fetch-document-text";
 export { extractTextFromBytes } from "./adapters/document/extract-text";

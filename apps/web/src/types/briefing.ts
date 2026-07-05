@@ -24,6 +24,8 @@ export interface BriefingItem {
   purpose: string | null
   /** ISO 8601 UTC timestamp of the meeting start. */
   startsAt: string
+  /** ISO 8601 timestamp the source published/updated the record; null if unknown. */
+  publishedAt: string | null
   agendaUrl: string | null
   minutesUrl: string | null
   /** Always present — origin document URL (2021 review req §4). */

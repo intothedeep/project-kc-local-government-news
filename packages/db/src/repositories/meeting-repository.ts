@@ -14,6 +14,7 @@ interface MeetingRow {
   title: string;
   purpose: string | null;
   starts_at: Date;
+  published_at: Date | null;
   agenda_url: string | null;
   minutes_url: string | null;
   source_url: string;
@@ -27,6 +28,7 @@ function rowToMeeting(row: MeetingRow): Meeting {
     title: row.title,
     purpose: row.purpose,
     startsAt: row.starts_at.toISOString(),
+    publishedAt: row.published_at !== null ? row.published_at.toISOString() : null,
     agendaUrl: row.agenda_url,
     minutesUrl: row.minutes_url,
     sourceUrl: row.source_url,
@@ -38,11 +40,11 @@ export async function upsertMeeting(m: Meeting): Promise<Meeting> {
   const rows = await sql<MeetingRow[]>`
     INSERT INTO meeting (
       id, jurisdiction_id, committee, title, purpose,
-      starts_at, agenda_url, minutes_url, source_url
+      starts_at, published_at, agenda_url, minutes_url, source_url
     )
     VALUES (
       ${m.id}, ${m.jurisdictionId}, ${m.committee}, ${m.title}, ${m.purpose},
-      ${m.startsAt}, ${m.agendaUrl}, ${m.minutesUrl}, ${m.sourceUrl}
+      ${m.startsAt}, ${m.publishedAt}, ${m.agendaUrl}, ${m.minutesUrl}, ${m.sourceUrl}
     )
     ON CONFLICT (id) DO UPDATE SET
       jurisdiction_id = EXCLUDED.jurisdiction_id,
@@ -50,6 +52,7 @@ export async function upsertMeeting(m: Meeting): Promise<Meeting> {
       title           = EXCLUDED.title,
       purpose         = EXCLUDED.purpose,
       starts_at       = EXCLUDED.starts_at,
+      published_at    = EXCLUDED.published_at,
       agenda_url      = EXCLUDED.agenda_url,
       minutes_url     = EXCLUDED.minutes_url,
       source_url      = EXCLUDED.source_url

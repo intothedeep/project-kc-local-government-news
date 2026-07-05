@@ -5,6 +5,7 @@
 import type { Meeting } from "@kc/types";
 import { ingestLegistar } from "@kc/ingest";
 import { PILOT_JURISDICTIONS } from "./jurisdictions";
+import { ingestWindow } from "./ingest-window";
 
 export interface IngestSummary {
   jurisdictionId: string;
@@ -21,9 +22,10 @@ export async function runIngest(
   persist: (m: Meeting) => Promise<void>,
 ): Promise<IngestSummary[]> {
   const summaries: IngestSummary[] = [];
+  const window = ingestWindow();
 
   for (const pilot of PILOT_JURISDICTIONS) {
-    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdiction.id);
+    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdiction.id, window);
 
     for (const meeting of meetings) {
       await persist(meeting);

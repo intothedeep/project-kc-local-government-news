@@ -15,6 +15,33 @@ import { cn } from '@/lib/utils'
 
 const WEIGHTS_STORAGE_KEY = 'kc.briefing.weights'
 
+// Date filter windows. "recent" = everything fetched (published within the
+// server's ~30-day window). today/last7 filter on publishedAt (news-freshness);
+// "upcoming" filters on the meeting date (startsAt in the future).
+type DateWindow = 'recent' | 'today' | 'last7' | 'upcoming'
+
+const DATE_WINDOWS: { key: DateWindow; label: string }[] = [
+  { key: 'recent', label: 'Recent (30 days)' },
+  { key: 'today', label: 'Today' },
+  { key: 'last7', label: 'Last 7 days' },
+  { key: 'upcoming', label: 'Upcoming meetings' },
+]
+
+const DAY_MS = 86_400_000
+
+function inDateWindow(item: BriefingItem, window: DateWindow, now: number): boolean {
+  if (window === 'recent') return true
+  if (window === 'upcoming') return new Date(item.startsAt).getTime() >= now
+  // Published-date windows (news-freshness). No publish date → excluded.
+  if (item.publishedAt === null) return false
+  const pub = new Date(item.publishedAt).getTime()
+  if (window === 'today') {
+    return new Date(pub).toDateString() === new Date(now).toDateString()
+  }
+  // last7
+  return pub >= now - 7 * DAY_MS && pub <= now
+}
+
 /** Validate a parsed value is a full numeric WeightProfile before trusting it. */
 function parseWeights(raw: string | null): WeightProfile | null {
   if (raw === null) return null
@@ -42,6 +69,7 @@ interface BriefingClientProps {
 
 export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [dateWindow, setDateWindow] = useState<DateWindow>('recent')
   // Start from published defaults (deterministic SSR); hydrate any saved
   // profile after mount to avoid a hydration mismatch.
   const [weights, setWeights] = useState<WeightProfile>(DEFAULT_WEIGHTS)
@@ -60,8 +88,12 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
   // Recompute each item's weighted total from its raw factors under the current
   // weights, then rank. computeWeightedScore is the same pure fn the pipeline uses.
   const ranked = useMemo(() => {
-    const scoped =
+    const now = Date.now()
+    let scoped =
       activeId === null ? items : items.filter((i) => i.jurisdictionId === activeId)
+    if (dateWindow !== 'recent') {
+      scoped = scoped.filter((i) => inDateWindow(i, dateWindow, now))
+    }
     return scoped
       .map((item) => ({
         ...item,
@@ -71,7 +103,7 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
         },
       }))
       .sort((a, b) => b.score.weightedTotal - a.score.weightedTotal)
-  }, [items, activeId, weights])
+  }, [items, activeId, weights, dateWindow])
 
   const visible = ranked
 
@@ -79,6 +111,24 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
     <div className="space-y-6">
       {/* Weight tuning */}
       <WeightControls weights={weights} onChange={setWeights} />
+
+      {/* Date filter (news-freshness) */}
+      <nav aria-label="Filter by date">
+        <div className="flex flex-wrap gap-2">
+          {DATE_WINDOWS.map((w) => (
+            <FilterButton
+              key={w.key}
+              active={dateWindow === w.key}
+              onClick={() => setDateWindow(w.key)}
+            >
+              {w.label}
+            </FilterButton>
+          ))}
+        </div>
+        <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
+          By agenda publish date; “Upcoming” is by meeting date.
+        </p>
+      </nav>
 
       {/* Jurisdiction filter */}
       <nav aria-label="Filter by jurisdiction">

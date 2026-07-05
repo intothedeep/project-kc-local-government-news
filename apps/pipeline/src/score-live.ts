@@ -14,6 +14,7 @@ import {
 import { ingestLegistar } from "@kc/ingest";
 import { runScoring } from "./score-run";
 import { PILOT_JURISDICTIONS, SEED_JURISDICTIONS } from "./jurisdictions";
+import { ingestWindow } from "./ingest-window";
 
 async function seedJurisdictions(): Promise<void> {
   for (const jurisdiction of SEED_JURISDICTIONS) {
@@ -33,10 +34,11 @@ async function main(): Promise<void> {
   }
 
   const asOf = new Date().toISOString();
+  const window = ingestWindow();
   await seedJurisdictions();
 
   for (const pilot of PILOT_JURISDICTIONS) {
-    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdiction.id);
+    const meetings = await ingestLegistar(pilot.slug, pilot.jurisdiction.id, window);
 
     // Persist meetings before scores so score.meeting_id FK resolves.
     for (const meeting of meetings) {

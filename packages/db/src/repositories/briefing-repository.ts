@@ -16,7 +16,8 @@ export interface BriefingRecord {
   committee: string;
   title: string;
   purpose: string | null;
-  startsAt: string; // ISO 8601
+  startsAt: string; // ISO 8601 (meeting date)
+  publishedAt: string | null; // ISO 8601 (news-freshness date), null if unknown
   agendaUrl: string | null;
   minutesUrl: string | null;
   sourceUrl: string;
@@ -44,6 +45,7 @@ interface BriefingRow {
   title: string;
   purpose: string | null;
   starts_at: Date;
+  published_at: Date | null;
   agenda_url: string | null;
   minutes_url: string | null;
   source_url: string;
@@ -80,6 +82,7 @@ function rowToBriefingRecord(row: BriefingRow): BriefingRecord {
     title: row.title,
     purpose: row.purpose,
     startsAt: row.starts_at.toISOString(),
+    publishedAt: row.published_at !== null ? row.published_at.toISOString() : null,
     agendaUrl: row.agenda_url,
     minutesUrl: row.minutes_url,
     sourceUrl: row.source_url,
@@ -96,10 +99,15 @@ function rowToBriefingRecord(row: BriefingRow): BriefingRecord {
   };
 }
 
-// Returns top-scored meetings joined with their latest approved summary (or null).
-// Meetings with no approved summary still appear — summaryText/summarySourceUrl null.
-// Ordered by weighted_total DESC so the briefing shows highest-priority items first.
-export async function listBriefingRows(limit: number): Promise<BriefingRecord[]> {
+// Returns recently-published, top-scored meetings joined with their latest
+// approved summary (or null). Filtered to meetings PUBLISHED within `sinceDays`
+// (news-freshness) so the briefing shows current news, not decade-old meetings;
+// rows with NULL published_at (pre-migration) are excluded. Meetings with no
+// approved summary still appear (summaryText null). Ordered by weighted_total DESC.
+export async function listBriefingRows(
+  limit: number,
+  sinceDays: number,
+): Promise<BriefingRecord[]> {
   const sql = getClient();
   const rows = await sql<BriefingRow[]>`
     SELECT
@@ -111,6 +119,7 @@ export async function listBriefingRows(limit: number): Promise<BriefingRecord[]>
       m.title,
       m.purpose,
       m.starts_at,
+      m.published_at,
       m.agenda_url,
       m.minutes_url,
       m.source_url,
@@ -142,6 +151,7 @@ export async function listBriefingRows(limit: number): Promise<BriefingRecord[]>
       ORDER BY s3.created_at DESC
       LIMIT 1
     ) latest ON true
+    WHERE m.published_at >= now() - (${sinceDays} * interval '1 day')
     ORDER BY s.weighted_total DESC
     LIMIT ${limit}
   `;
@@ -167,6 +177,7 @@ export async function listBriefingRowsByJurisdiction(
       m.title,
       m.purpose,
       m.starts_at,
+      m.published_at,
       m.agenda_url,
       m.minutes_url,
       m.source_url,

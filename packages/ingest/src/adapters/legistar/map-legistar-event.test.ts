@@ -12,6 +12,36 @@ const STARTS_AT_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/;
 const kcEvents = kcFixture as LegistarEvent[];
 const olatheEvents = olatheFixture as LegistarEvent[];
 
+const baseEvent: LegistarEvent = {
+  EventId: 999,
+  EventDate: "2026-12-15T00:00:00",
+  EventTime: "3:00 PM",
+  EventBodyName: "City Council",
+  EventAgendaFile: null,
+  EventMinutesFile: null,
+  EventInSiteURL: "https://example.com/e/999",
+  EventLocation: "City Hall",
+};
+
+describe("mapLegistarEvent — publishedAt (news-freshness date)", () => {
+  it("prefers agenda publish time and normalizes zone-less UTC with Z", () => {
+    const m = mapLegistarEvent(
+      { ...baseEvent, EventAgendaLastPublishedUTC: "2026-07-02T22:32:33.46", EventLastModifiedUtc: "2026-07-01T00:00:00" },
+      "kcmo",
+    );
+    expect(m.publishedAt).toBe("2026-07-02T22:32:33.46Z");
+  });
+
+  it("falls back to EventLastModifiedUtc when no agenda/minutes publish time", () => {
+    const m = mapLegistarEvent({ ...baseEvent, EventLastModifiedUtc: "2026-06-30T10:00:00Z" }, "kcmo");
+    expect(m.publishedAt).toBe("2026-06-30T10:00:00Z");
+  });
+
+  it("is null when no publish timestamps are present (older fixtures)", () => {
+    expect(mapLegistarEvent(baseEvent, "kcmo").publishedAt).toBeNull();
+  });
+});
+
 describe("mapLegistarEvent — kansascity fixture", () => {
   it("maps every event to a valid Meeting", () => {
     for (const raw of kcEvents) {

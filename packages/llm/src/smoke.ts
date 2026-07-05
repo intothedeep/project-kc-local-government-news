@@ -16,6 +16,7 @@ const sampleInput: SummarizeInput = {
     title: "Regular City Council Meeting",
     purpose: null,
     startsAt: "2025-09-15T18:00:00",
+    publishedAt: null,
     agendaUrl: "https://kcmo.legistar.com/MeetingDetail.aspx?ID=1",
     minutesUrl: null,
     sourceUrl: "https://kcmo.legistar.com/MeetingDetail.aspx?ID=1",

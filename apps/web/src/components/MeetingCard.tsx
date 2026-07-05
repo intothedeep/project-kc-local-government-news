@@ -25,6 +25,14 @@ function isFuture(iso: string): boolean {
   return new Date(iso) > new Date()
 }
 
+function formatPublished(iso: string): string {
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(iso))
+}
+
 const reviewVariant: Record<BriefingItem['reviewStatus'], 'success' | 'warning' | 'danger'> = {
   approved: 'success',
   pending: 'warning',
@@ -95,6 +103,12 @@ export function MeetingCard({
           <Calendar size={13} aria-hidden="true" />
           <time dateTime={item.startsAt}>{formatDate(item.startsAt)}</time>
         </div>
+        {item.publishedAt && (
+          <p className="text-xs text-neutral-400 dark:text-neutral-500">
+            Agenda published{' '}
+            <time dateTime={item.publishedAt}>{formatPublished(item.publishedAt)}</time>
+          </p>
+        )}
         {item.purpose && (
           <p className="text-sm text-neutral-600 dark:text-neutral-300">
             {item.purpose}

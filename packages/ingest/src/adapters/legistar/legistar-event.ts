@@ -15,4 +15,12 @@ export interface LegistarEvent {
   EventMinutesFile: string | null;
   EventInSiteURL: string;
   EventLocation: string;
+  /**
+   * Publish / last-modified timestamps (UTC, but the API omits the zone suffix).
+   * Optional because older captured fixtures predate their inclusion; the mapper
+   * derives a single publishedAt with fallbacks.
+   */
+  EventAgendaLastPublishedUTC?: string | null;
+  EventMinutesLastPublishedUTC?: string | null;
+  EventLastModifiedUtc?: string | null;
 }

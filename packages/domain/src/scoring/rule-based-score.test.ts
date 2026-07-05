@@ -16,6 +16,7 @@ function makeMeeting(overrides: Partial<Meeting> = {}): Meeting {
     title: "Test Meeting",
     purpose: null,
     startsAt: "2026-07-10T14:00:00Z",
+    publishedAt: null,
     agendaUrl: null,
     minutesUrl: null,
     sourceUrl: "https://example.com",

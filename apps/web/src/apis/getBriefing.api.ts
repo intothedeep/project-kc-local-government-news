@@ -41,6 +41,7 @@ function recordToItem(rec: BriefingRecord): BriefingItem {
     title: rec.title,
     purpose: rec.purpose,
     startsAt: rec.startsAt,
+    publishedAt: rec.publishedAt,
     agendaUrl: rec.agendaUrl,
     minutesUrl: rec.minutesUrl,
     sourceUrl: rec.sourceUrl,
@@ -54,9 +55,15 @@ function recordToItem(rec: BriefingRecord): BriefingItem {
   }
 }
 
-// Top ~50 meetings by score, with approved summaries where available.
+// Recently-published, top-scored meetings — the "latest news" set. Fetches a
+// broad recent window (published within RECENT_WINDOW_DAYS, includes upcoming
+// meetings whose agenda dropped recently); the client sub-filters by
+// today / 7d / 30d / upcoming. Bumped to 100 so those sub-filters have data.
+const RECENT_WINDOW_DAYS = 30
+const BRIEFING_LIMIT = 100
+
 export async function getBriefing(): Promise<BriefingItem[]> {
-  const rows = await listBriefingRows(50)
+  const rows = await listBriefingRows(BRIEFING_LIMIT, RECENT_WINDOW_DAYS)
   return rows.map(recordToItem)
 }
 

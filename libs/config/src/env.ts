@@ -36,6 +36,10 @@ const envSchema = z.object({
   // Kept low (default 40) because gemma4:12b is a local model and each
   // call takes ~10-30 s. Raise via env var without code changes.
   SUMMARY_LIMIT: z.coerce.number().int().positive().default(40),
+  // Ingest publish-window: only fetch Legistar events published/modified within
+  // this many days back (plus all upcoming, since they were published recently).
+  // Keeps the briefing to current news instead of the oldest-1000 default.
+  INGEST_SINCE_DAYS: z.coerce.number().int().positive().default(180),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

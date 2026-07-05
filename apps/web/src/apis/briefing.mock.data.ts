@@ -15,6 +15,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Annual Use-of-Force Policy Review & Amendments',
     purpose: 'Annual review of use-of-force guidelines following DOJ consent-decree benchmarks.',
     startsAt: '2026-06-23T14:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://kansascity.legistar.com/MeetingDetail.aspx?ID=1124501&GUID=A1B2C3D4-E5F6-7890-ABCD-EF1234567890&Options=info|&Search=',
     minutesUrl:
@@ -49,6 +50,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'FY2027 Capital Improvements Budget Approval — $312M',
     purpose: 'Final vote on the FY2027 capital budget covering roads, utilities, and parks.',
     startsAt: '2026-06-24T19:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://kansascity.legistar.com/MeetingDetail.aspx?ID=1124602&GUID=B2C3D4E5-F6A7-8901-BCDE-F12345678901&Options=info|&Search=',
     minutesUrl:
@@ -82,6 +84,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Rezoning: 18th & Vine District Mixed-Use Development (12 acres)',
     purpose: 'Rezoning petition for a 12-acre parcel to allow 8-story mixed-use tower.',
     startsAt: '2026-07-08T19:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://kansascity.legistar.com/MeetingDetail.aspx?ID=1124703&GUID=C3D4E5F6-A7B8-9012-CDEF-123456789012&Options=info|&Search=',
     minutesUrl: null,
@@ -114,6 +117,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Community Oversight Board — FY2025 Annual Report Presentation',
     purpose: 'Public presentation of civilian oversight board findings and complaint statistics.',
     startsAt: '2026-07-15T14:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://kansascity.legistar.com/MeetingDetail.aspx?ID=1124804&GUID=D4E5F6A7-B8C9-0123-DEF0-234567890123&Options=info|&Search=',
     minutesUrl: null,
@@ -142,6 +146,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Emergency Flood Response Plan Update — Blue River Corridor',
     purpose: 'Adopt updated flood-response protocols following May 2026 Blue River overflow event.',
     startsAt: '2026-07-22T10:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://kansascity.legistar.com/MeetingDetail.aspx?ID=1124905&GUID=E5F6A7B8-C9D0-1234-EF01-345678901234&Options=info|&Search=',
     minutesUrl: null,
@@ -175,6 +180,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Quarter-Cent Sales Tax Allocation — FY2027 Project List',
     purpose: 'Approve FY2027 project list for the central-city economic development sales tax fund.',
     startsAt: '2026-08-05T13:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://kansascity.legistar.com/MeetingDetail.aspx?ID=1125006&GUID=F6A7B8C9-D0E1-2345-F012-456789012345&Options=info|&Search=',
     minutesUrl: null,
@@ -209,6 +215,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Water Infrastructure Rate Increase Proposal — 8.5% Phased Adjustment',
     purpose: 'First reading of ordinance authorizing a three-year phased water rate increase.',
     startsAt: '2026-06-17T19:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://olathe.legistar.com/MeetingDetail.aspx?ID=2201401&GUID=A9B8C7D6-E5F4-3210-9876-FEDCBA987654&Options=info|&Search=',
     minutesUrl:
@@ -238,6 +245,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Conditional Use Permit — AdventHealth Ridgeview Medical Campus Expansion',
     purpose: 'CUP application for a 6-story patient tower addition on the Ridgeview campus.',
     startsAt: '2026-06-25T18:30:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://olathe.legistar.com/MeetingDetail.aspx?ID=2201502&GUID=B8C7D6E5-F4A3-2109-8765-EDCBA9876543&Options=info|&Search=',
     minutesUrl: null,
@@ -266,6 +274,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'FY2027 Annual Budget Adoption — $682M',
     purpose: 'Final adoption of the FY2027 annual operating and capital budget.',
     startsAt: '2026-07-09T19:00:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://olathe.legistar.com/MeetingDetail.aspx?ID=2201603&GUID=C7D6E5F4-A3B2-1098-7654-DCBA98765432&Options=info|&Search=',
     minutesUrl: null,
@@ -299,6 +308,7 @@ export const MOCK_BRIEFING_ITEMS: BriefingItem[] = [
     title: 'Final Plat — Heritage Meadows Phase 4 (142 residential lots)',
     purpose: 'Final plat approval for 142-lot single-family subdivision south of 151st St.',
     startsAt: '2026-07-23T18:30:00Z',
+    publishedAt: null,
     agendaUrl:
       'https://olathe.legistar.com/MeetingDetail.aspx?ID=2201704&GUID=D6E5F4A3-B2C1-0987-6543-CBA987654321&Options=info|&Search=',
     minutesUrl: null,
