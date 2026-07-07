@@ -1,79 +1,117 @@
 # KC Local Government News
 
-An AI-assisted **local-government news service for the Kansas City metro**. Public
-meeting agendas and minutes from KC-area jurisdictions are crawled, AI-summarized,
-scored for priority, and delivered to journalists and citizens — every summary
-linked back to its source document.
+An AI-assisted **local-government news service for the Kansas City metro**. We crawl
+public meeting agendas and minutes from KC-area governments, summarize them with AI,
+score each one for priority, and deliver the important ones to journalists and citizens
+— **every summary linked back to its source document**.
 
-It is a rebuild of the 2021 "Local Govt Reporter" site (KC Digital Drive / Code for
-KC / Beacon), driven by that project's reviewer feedback.
+A rebuild of the 2021 "Local Govt Reporter" site (KC Digital Drive / Code for KC /
+Beacon), guided by that project's reviewer feedback.
+
+> **This README answers three questions for the team:**
+> **1. Where does the data come from? · 2. How do we score each item (and why)? ·
+> 3. What comes out the other end?**
 
 ---
 
-## Why
+## 1. Where the data comes from
 
-Public-meeting information across the KC metro is scattered, inconsistently
-formatted, and hard to triage — citizens and reporters can't easily see *what
-matters right now*. This service fixes that, under three hard principles:
+- **What we collect:** each government's public meeting records — committee, title,
+  date, source URL — **plus the agenda / minutes documents themselves** (we extract the
+  text from PDF and HTML).
+- **How we reach them:** every jurisdiction runs a meeting platform. A scoping pass
+  found the KC metro clusters into **~5 vendor platforms**. We built the **Legistar API**
+  adapter first because it covers the largest, highest-demand cities.
+- **Live today (4 jurisdictions, all Legistar):**
 
-1. **Every AI summary links to its source document.** Government information is
-   high-cost when wrong, so summaries carry a source link *and* pass a second-pass
-   anti-hallucination review (claims are checked against the original; anything
-   unsupported is flagged, never silently approved).
-2. **Priority scoring is transparent and user-adjustable.** Scoring starts
-   rule-based (keywords + committee type), not black-box AI. Readers tune the factor
-   weights with sliders.
-3. **Start with 5–10 pilot jurisdictions, not all ~119.** Selection balances data
-   accessibility, demand, format diversity, and legal difference (Missouri Sunshine
-   Law vs. Kansas open-records law — at least one jurisdiction from each state).
+  | Jurisdiction | State | Law |
+  |---|---|---|
+  | Kansas City | MO | Missouri Sunshine Law |
+  | Olathe | KS | Kansas open-records law |
+  | Lee's Summit | MO | Missouri Sunshine Law |
+  | Jackson County | MO | Missouri Sunshine Law |
 
-## Where the data comes from
+  We deliberately include **both states** (different open-records laws) and start with a
+  **5–10 pilot**, not all ~119 metro jurisdictions.
+- **Freshness:** we pull the recent *publish* window (newest agendas), not a platform's
+  oldest archived events — so the briefing is actually "today's news," not decade-old
+  meetings.
 
-- **Sources:** each jurisdiction's public meeting platform. A scoping pass found the
-  KC metro clusters into **~5 vendor platforms**.
-- **First adapter:** the **Legistar API** (verified for Kansas City MO, Olathe KS,
-  Lee's Summit, Jackson County). The pilot starts with **KCMO (Missouri) + Olathe
-  (Kansas)**.
-- **Collected:** meeting metadata (committee, title, date, source URL) plus the
-  **agenda / minutes documents** themselves (PDF and HTML text extraction).
+## 2. How we score each item — and why
 
-## How it works
+Every meeting gets a **priority score** so the team sees *what matters right now*
+instead of a flat list. Two rules shape how we score:
+
+- **Transparent, not a black box.** Scoring is **rule-based** — plain keyword + committee
+  + date rules, fully deterministic. A journalist can inspect and challenge any score.
+  (AI writes the *summary*; it does **not** decide the priority.)
+- **User-adjustable.** Each reader tunes the factor weights with sliders; their tuning
+  re-ranks the list live and is remembered in the browser.
+
+### The five factors (each scored 0–5)
+
+| Factor | What it measures | How it's scored (rule) | Why it matters |
+|---|---|---|---|
+| **Topic risk** | Public health, disaster, safety | keywords like *public health, disaster, emergency, police, hazard* → more hits, higher score | High-risk topics deserve the most watchdog attention (also triggers urgent alerts) |
+| **Budget size** | How much public money is at stake | *budget, bond, tax, contract, million…* | Money = accountability |
+| **Impact reach** | How many people are affected | city-wide signals (*ordinance, rezoning, utility, council*) raise it; narrow items (*proclamation, recognition*) drop to 1 | A rezoning affects a neighborhood; a proclamation affects no one |
+| **Reversibility** | How hard the decision is to undo | *bond, sale, demolition, rezoning, permanent* raise it; routine updates drop to 1 | Irreversible decisions can't be fixed after the fact |
+| **Imminence** | How soon the meeting is | days until the meeting: ≤3d → 5, ≤7d → 4, ≤14d → 3, ≤30d → 2, past → 0 | You can only act *before* the vote |
+
+### From factors to a single ranking
+
+The five factors are combined as a **weighted sum**. The published default weights
+lean toward the highest-stakes signals:
 
 ```text
-Legistar API ──▶ ingest ──▶ score ──▶ summary ──▶ review ──▶ deliver
- meeting list    map to      rule-based  gemma4:12b   verify vs    web + email
- + doc URLs      Meeting[]    5 factors   source-      source doc   briefing
-                 (pure fn)    0–5 weighted linked      APPROVED /   digest
-                                          summary      FLAGGED
+topic risk  × 1.5   ← weighted highest
+reversibility × 1.25
+impact reach / budget / imminence × 1.0
 ```
 
-- **Score** — five factors (impact reach, budget size, topic risk, imminence,
-  reversibility) each 0–5, combined as a weighted sum. Rule-based and explainable;
-  weights are user-tunable.
-- **Summarize** — local **`gemma4:12b`** via Ollama by default (escalatable to Claude
-  for faithfulness-critical work). The prompt forbids inventing facts.
-- **Review** — a second pass checks each summary claim against the source document.
-  Fail-safe: on any doubt, parse error, or contradiction → `flagged`.
-- **Store** — **Supabase Postgres** with raw SQL and thin repositories.
+> **Why these two are weighted highest:** irreversible, high-risk decisions are exactly
+> the ones a watchdog can least afford to miss. Readers can override every weight.
 
-## Outcomes — three delivery surfaces
+### Trust: every summary is source-linked and fact-checked
 
-1. **Daily / weekly briefing** (web + email) — top 5–10 prioritized items, each with a
-   source link. ← **current MVP**
-2. **Urgent alerts** — only high-risk items (public health, disaster, large budget),
-   threshold kept high to avoid alert fatigue.
-3. **Topic map** — a jurisdiction × topic dashboard ("what's being discussed near me").
+1. **Summarize** — a local AI model (`gemma4:12b`) writes the summary; the prompt forbids
+   inventing facts.
+2. **Review** — a second pass checks each claim against the original document.
+   **Fail-safe:** any doubt, parse error, or contradiction → `flagged`, never shown.
+   Only `approved` summaries reach readers.
+3. **Source link** — every item links back to its agenda/minutes, so nothing is taken on
+   faith.
 
-Platform decision: **responsive web + email first, native app later.**
+## 3. What comes out — three delivery surfaces
 
-## Project structure
+1. **Daily / weekly briefing** (web + email) — the top prioritized items, each
+   source-linked. **← current MVP, live on real data.**
+   - The briefing web page shows **two panes side by side**: **"Selected"** (the
+     fact-checked items we'll actually deliver) and **"All recent"** (the full pool,
+     50 per page) — so the team can see *what got picked vs. everything available*.
+2. **Urgent alerts** — only the highest-risk items (topic risk ≥ 4: public health,
+   disaster, big budget). Threshold kept high on purpose to avoid alert fatigue.
+3. **Topic map** — a jurisdiction × topic dashboard: "what's being discussed near me."
 
-TypeScript monorepo (Turborepo + pnpm). Dependency direction is one-way:
-`apps → packages → libs`. Business logic is pure functions; all I/O lives at the edges.
+Platform: **responsive web + email first, native app later** (mobile responsiveness was
+a specific 2021 complaint).
+
+**Where we are:** ingest → score → summarize → review → **web reading live Supabase** is
+working end-to-end. 4 jurisdictions, 3,599 meetings scored. Email delivery is built but
+not yet wired to send (see roadmap).
+
+---
+
+## For engineers
+
+### Project structure
+
+TypeScript monorepo (Turborepo + pnpm). One-way dependencies: `apps → packages → libs`.
+Business logic is pure functions; all I/O lives at the edges.
 
 ```text
 apps/
-  web/        Next.js briefing UI (responsive, priority-weight sliders)
+  web/        Next.js briefing UI (responsive, two-pane, priority sliders)
   pipeline/   ingest · score · summary · review worker (tsx)
 packages/
   types/      shared domain types (Meeting, Score, Summary, …)
@@ -86,62 +124,14 @@ libs/
   config/     .env loading + zod validation (single boundary)
 ```
 
-## Current status
+The rule-based scorer lives in `packages/domain/src/scoring/rule-based-score.ts` — the
+keyword lists are exported so anyone can audit exactly what fires each score.
 
-The **briefing web surface is live end-to-end on real data**: ingest → score →
-summarize → anti-hallucination review → **web UI reading live Supabase**. Email
-delivery is built but deferred (see roadmap).
+### Local development
 
-- ✅ Ingestion (Legistar: KCMO + Olathe), PDF/HTML extraction
-- ✅ Rule-based priority scoring + tunable weight sliders
-- ✅ Source-linked summaries (gemma4:12b) + anti-hallucination review pass
-- ✅ Responsive briefing web UI + email digest renderer
-- ✅ Supabase Postgres live + migrated; **4 Legistar jurisdictions** loaded
-  (Kansas City MO, Olathe KS, Lee's Summit MO, Jackson County MO — 3,599 meetings scored)
-- ✅ **Web served from live DB** — `/briefing` + per-jurisdiction pages read Supabase
-  (approved summaries only; pending/flagged text never surfaces); ISR-revalidated
-- ✅ Bounded, idempotent summary+review coverage (`SUMMARY_LIMIT`, skip-existing)
-- ✅ `run-all` pipeline orchestrator (`score → summary → review`, one command, idempotent)
-- ✅ News-freshness: ingest pulls the recent **publish** window (not the oldest events);
-  briefing filters by agenda publish date (Recent / Today / Last 7 days / Upcoming)
-- ✅ All three surfaces have a web presence — **①** `/briefing`, **②** `/alerts` (topic-risk
-  explorer + 🚨 badge + console alert trigger), **③** `/topics` (jurisdiction × topic grid)
-- ✅ Topic filter on the briefing; robustness: one bad document URL/timeout skips that item
-  instead of aborting the batch
-
-The web app now shows real KCMO + Olathe meetings, ranked, with approved AI
-summaries and source links. Remaining MVP work is the **email digest** leg.
-
-## Roadmap
-
-**To finish the briefing MVP:**
-
-1. ~~Swap the web `getBriefing` seam mock → live Supabase.~~ ✅ done
-2. Feed the email digest from live DB top scores (5–10 items, each source-linked). *(deferred)*
-3. ~~Bounded, idempotent summary + review coverage.~~ ✅ done
-4. Live email send via Resend (behind `EmailPort`; console stays the default). *(deferred)*
-5. ~~End-to-end verify the web chain against live DB, zero mock reads.~~ ✅ done
-
-**Improvements / post-MVP backlog:**
-
-- Jurisdiction pages currently show recent bounded meetings; distinguish flagged vs
-  pending badges is done, but wire a dedicated "complete history" view if needed.
-- Expand to 5–10 jurisdictions — 4 live on Legistar; next need CivicWeb / CivicClerk /
-  OnBase adapters (per-vendor scoping + scrape) for the non-Legistar pilot sites.
-- Schedule the `run-all` orchestrator (cron/CI); open decision is where it runs
-  (local keeps gemma4:12b; a cloud host would escalate the LLM to Claude).
-- Pipeline integration tests against a disposable DB (today only pure cores are unit-tested).
-- Observability — structured run logs, per-stage counts, failure alerting.
-- Retries/backoff for fetch + LLM calls; dead-letter for failed documents.
-- Auth + server-side per-user weight profiles (today: browser localStorage only).
-- `import 'server-only'` guard on the DB seam (defense-in-depth).
-- Surface ② urgent alerts · surface ③ topic map.
-
-## Local development
-
-Prerequisites: [Node](https://nodejs.org) (version pinned in `.nvmrc`),
-[pnpm](https://pnpm.io), [Ollama](https://ollama.com) running the `gemma4:12b` model,
-and a `DATABASE_URL` in `.env` (see `.env.example`).
+Prerequisites: [Node](https://nodejs.org) (version in `.nvmrc`), [pnpm](https://pnpm.io),
+[Ollama](https://ollama.com) running `gemma4:12b`, and a `DATABASE_URL` in `.env`
+(see `.env.example`).
 
 ```bash
 nvm use            # pin Node version
@@ -155,7 +145,6 @@ pnpm --filter @kc/db check      # verify connection / SSL / tables
 pnpm --filter @kc/db migrate    # apply schema
 
 # Pipeline — `:dry` prints to console (no DB); the bare command persists to Postgres
-pnpm --filter @kc/pipeline ingest:dry   # collect only
 pnpm --filter @kc/pipeline score        # ingest + score all jurisdictions → DB
 pnpm --filter @kc/pipeline summary      # summaries → DB (gemma4:12b, bounded by SUMMARY_LIMIT)
 pnpm --filter @kc/pipeline review       # anti-hallucination review → DB
@@ -165,5 +154,15 @@ pnpm --filter @kc/pipeline run-all      # score → summary → review, in order
 pnpm turbo typecheck lint test build
 ```
 
-The LLM provider is an adapter selected by env (`LLM_PROVIDER` = `ollama` |
-`claude` | `vertex`); the local `gemma4:12b` model is the default.
+The LLM provider is an adapter selected by env (`LLM_PROVIDER` = `ollama` | `claude` |
+`vertex`); local `gemma4:12b` is the default.
+
+### Roadmap (remaining MVP + backlog)
+
+- **Email digest** — feed the digest from live DB and send via Resend (built, deferred).
+- **More jurisdictions** — 4 live on Legistar; the non-Legistar pilot sites need
+  CivicWeb / CivicClerk / OnBase adapters (per-vendor scoping).
+- **Scheduling** — run the `run-all` orchestrator on cron/CI (open decision: local host
+  keeps `gemma4:12b`; a cloud host would escalate the LLM to Claude).
+- **Hardening** — pipeline integration tests, retries/backoff, structured run logs,
+  auth + server-side weight profiles.

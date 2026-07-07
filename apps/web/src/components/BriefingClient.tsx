@@ -9,9 +9,10 @@ import { useEffect, useMemo, useState } from 'react'
 import type { WeightProfile } from '@kc/types'
 import { computeWeightedScore, DEFAULT_WEIGHTS } from '@kc/domain'
 import type { BriefingItem, JurisdictionSummary } from '@/types/briefing'
-import { MeetingCard } from '@/components/MeetingCard'
 import { WeightControls } from '@/components/WeightControls'
+import { SplitPane } from '@/components/SplitPane'
 import { FACTOR_ORDER, maxWeightedTotal } from '@/lib/factors'
+import { partitionBriefing } from '@/lib/pagination'
 import { cn } from '@/lib/utils'
 
 const WEIGHTS_STORAGE_KEY = 'kc.briefing.weights'
@@ -93,6 +94,8 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
   // Start from published defaults (deterministic SSR); hydrate any saved
   // profile after mount to avoid a hydration mismatch.
   const [weights, setWeights] = useState<WeightProfile>(DEFAULT_WEIGHTS)
+  // Page resets only on filter change, NOT on weight/slider change.
+  const [page, setPage] = useState(1)
 
   useEffect(() => {
     const saved = parseWeights(localStorage.getItem(WEIGHTS_STORAGE_KEY))
@@ -102,6 +105,11 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
   useEffect(() => {
     localStorage.setItem(WEIGHTS_STORAGE_KEY, JSON.stringify(weights))
   }, [weights])
+
+  // Reset to page 1 only when the filter set changes, not on weight tuning.
+  useEffect(() => {
+    setPage(1)
+  }, [activeId, dateWindow, activeTag])
 
   const maxTotal = maxWeightedTotal(weights)
 
@@ -132,7 +140,7 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
       .sort((a, b) => b.score.weightedTotal - a.score.weightedTotal)
   }, [items, activeId, weights, dateWindow, activeTag])
 
-  const visible = ranked
+  const { selected, all } = partitionBriefing(ranked)
 
   return (
     <div className="space-y-6">
@@ -207,34 +215,15 @@ export function BriefingClient({ items, jurisdictions }: BriefingClientProps) {
         </nav>
       )}
 
-      {/* Result count */}
-      <p className="text-sm text-neutral-500 dark:text-neutral-400">
-        Showing <strong className="text-neutral-900 dark:text-neutral-100">{visible.length}</strong>{' '}
-        {visible.length === 1 ? 'item' : 'items'}, sorted by priority score
-      </p>
-
-      {/* Cards */}
-      <ol className="space-y-4" aria-label="Meeting items sorted by priority">
-        {visible.map((item, idx) => (
-          <li key={item.meetingId}>
-            <div className="flex gap-3">
-              <span
-                className="mt-5 shrink-0 text-xs font-bold tabular-nums text-neutral-400 dark:text-neutral-600"
-                aria-label={`Rank ${idx + 1}`}
-              >
-                #{idx + 1}
-              </span>
-              <div className="flex-1">
-                <MeetingCard
-                  item={item}
-                  showJurisdiction={activeId === null}
-                  maxTotal={maxTotal}
-                />
-              </div>
-            </div>
-          </li>
-        ))}
-      </ol>
+      {/* Two-pane briefing: LEFT = approved/selected, RIGHT = full pool paginated */}
+      <SplitPane
+        selected={selected}
+        all={all}
+        page={page}
+        onPageChange={setPage}
+        maxTotal={maxTotal}
+        showJurisdiction={activeId === null}
+      />
     </div>
   )
 }
