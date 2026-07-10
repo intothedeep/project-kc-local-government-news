@@ -52,3 +52,6 @@ __pycache__/
 # doc archive — superseded/verbose docs live here, never committed (see CLAUDE.md doc rule)
 _docs/
 _scripts/
+
+# Claude Code local config (untracked)
+.claude/
