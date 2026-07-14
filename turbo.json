@@ -3,7 +3,16 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": [
+        "DATABASE_URL",
+        "LLM_PROVIDER",
+        "LLM_MODEL",
+        "OLLAMA_BASE_URL",
+        "EMAIL_PROVIDER",
+        "EMAIL_FROM",
+        "EMAIL_TO"
+      ]
     },
     "dev": {
       "cache": false,
